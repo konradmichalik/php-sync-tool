@@ -161,6 +161,20 @@ just the same when they come from
 [framework auto-detection](/getting-started/) via `path` as when the `db` block
 is written out in full.
 
+## Skipping anonymization
+
+When a run needs the real data, `--no-anonymize` ignores the target's `anonymize`
+rules for that run, `preset` included:
+
+```bash
+bin/sync-tool -f config.yaml --no-anonymize
+```
+
+The sync prints a notice that masking was skipped. Nothing changes in the
+configuration file, so the next run without the flag masks again. The target then
+holds production data, so treat it as such. The `anonymize` command refuses the
+flag.
+
 ## Only on the target
 
 `anonymize` on the `origin` is rejected during validation. Masking rewrites rows

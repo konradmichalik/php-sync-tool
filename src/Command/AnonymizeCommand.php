@@ -48,7 +48,7 @@ final class AnonymizeCommand extends SyncCommand
      */
     private const SYNC_ONLY_OPTIONS = [
         'reverse', 'import-file', 'dump-name', 'keep-dump', 'clear-database', 'tables', 'where',
-        'additional-dump-options', 'no-rsync', 'use-rsync', 'no-check-dump', 'with-files', 'files-only',
+        'additional-dump-options', 'no-rsync', 'use-rsync', 'no-check-dump', 'no-anonymize', 'with-files', 'files-only',
         'files-target', 'check-for-updates', 'use-rsync-options', 'target-after-dump',
     ];
 
