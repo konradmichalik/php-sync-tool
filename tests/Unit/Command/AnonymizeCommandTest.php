@@ -106,6 +106,15 @@ final class AnonymizeCommandTest extends TestCase
         self::assertStringContainsString('--tables has no effect on anonymize', $tester->getDisplay());
     }
 
+    #[Test]
+    public function noAnonymizeIsRefused(): void
+    {
+        $tester = $this->anonymize("target:\n  db: {name: db, user: r, password: r}\n".self::RULES, [], ['--no-anonymize' => true]);
+
+        self::assertSame(1, $tester->getStatusCode());
+        self::assertStringContainsString('--no-anonymize has no effect on anonymize', $tester->getDisplay());
+    }
+
     /**
      * With a `path`, `db.name` may be a variable mapping (TYPO3 `.env`) rather than
      * the database that is about to change, so the prompt does not quote it.

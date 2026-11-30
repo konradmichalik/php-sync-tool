@@ -135,6 +135,7 @@ class SyncCommand extends Command implements SignalableCommandInterface
             ->addOption('type', 't', InputOption::VALUE_REQUIRED, 'Framework: TYPO3|Symfony|Drupal|WordPress|Laravel')
             ->addOption('no-rsync', null, InputOption::VALUE_NONE, 'Disable rsync (use SFTP fallback)')
             ->addOption('use-rsync', null, InputOption::VALUE_NONE, 'No-op: rsync is enabled by default (db-sync-tool compatibility)')
+            ->addOption('no-anonymize', null, InputOption::VALUE_NONE, 'Skip the target anonymize rules and import unmasked data')
             ->addOption('no-check-dump', null, InputOption::VALUE_NONE, 'Import without checking the dump for content first')
             ->addOption('with-files', null, InputOption::VALUE_NONE, 'Enable file synchronization alongside the database')
             ->addOption('files-only', null, InputOption::VALUE_NONE, 'Synchronize only files, skip the database')
@@ -171,6 +172,13 @@ class SyncCommand extends Command implements SignalableCommandInterface
             $reporter = new ConsoleReporter($mode, $io, $output);
 
             $config = $this->buildConfigReportingDeprecations($input, $output, $reporter);
+
+            if (true === $input->getOption('no-anonymize')) {
+                if ([] !== ($config['target']['anonymize'] ?? [])) {
+                    $reporter->step('Anonymization skipped (--no-anonymize): the target receives unmasked data.', LogChannel::Warning);
+                }
+                unset($config['target']['anonymize']);
+            }
 
             $this->validator->validate($config);
 

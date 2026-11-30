@@ -93,6 +93,70 @@ final class SyncCommandTest extends TestCase
     }
 
     #[Test]
+    public function noAnonymizeWarnsThatMaskingIsSkipped(): void
+    {
+        $file = $this->dir.'/noanon.yaml';
+        file_put_contents($file, self::LEGACY_STAGING);
+
+        $tester = $this->tester();
+        $tester->execute(['--config-file' => $file, '--no-anonymize' => true, '--dry-run' => true]);
+
+        self::assertSame(0, $tester->getStatusCode());
+        self::assertStringContainsString('Anonymization skipped', $tester->getDisplay());
+    }
+
+    #[Test]
+    public function noAnonymizeWarnsInCiOutputToo(): void
+    {
+        $file = $this->dir.'/noanon-ci.yaml';
+        file_put_contents($file, self::LEGACY_STAGING);
+
+        $tester = $this->tester();
+        $tester->execute(['--config-file' => $file, '--no-anonymize' => true, '--dry-run' => true, '--output' => 'ci']);
+
+        self::assertStringContainsString('WARNING: Anonymization skipped', $tester->getDisplay());
+    }
+
+    #[Test]
+    public function noAnonymizeDropsTheRulesBeforeValidation(): void
+    {
+        $file = $this->dir.'/badrule.yaml';
+        file_put_contents($file, str_replace('{account: {email: email}}', '{account: {email: bogus}}', self::LEGACY_STAGING));
+
+        $without = $this->tester();
+        $without->execute(['--config-file' => $file, '--dry-run' => true]);
+        self::assertSame(1, $without->getStatusCode());
+
+        $with = $this->tester();
+        $with->execute(['--config-file' => $file, '--no-anonymize' => true, '--dry-run' => true]);
+        self::assertSame(0, $with->getStatusCode(), $with->getDisplay());
+    }
+
+    #[Test]
+    public function noAnonymizeStaysSilentWithoutRules(): void
+    {
+        $file = $this->dir.'/norules.yaml';
+        file_put_contents($file, "origin:\n  host: o.example.com\n  user: deploy\n  db: {name: a, user: r, password: r}\ntarget:\n  db: {name: b, user: r, password: r}\n");
+
+        $tester = $this->tester();
+        $tester->execute(['--config-file' => $file, '--no-anonymize' => true, '--dry-run' => true]);
+
+        self::assertStringNotContainsString('Anonymization skipped', $tester->getDisplay());
+    }
+
+    #[Test]
+    public function withoutTheFlagNoWarningAppears(): void
+    {
+        $file = $this->dir.'/anon.yaml';
+        file_put_contents($file, self::LEGACY_STAGING);
+
+        $tester = $this->tester();
+        $tester->execute(['--config-file' => $file, '--dry-run' => true]);
+
+        self::assertStringNotContainsString('Anonymization skipped', $tester->getDisplay());
+    }
+
+    #[Test]
     public function reverseSwapsOriginAndTarget(): void
     {
         $file = $this->dir.'/rev.yaml';

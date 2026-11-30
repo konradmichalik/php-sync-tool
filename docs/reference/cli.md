@@ -141,6 +141,7 @@ name, show at every verbosity: prefixed `[warning]` in `interactive`, `WARNING:`
 | `--additional-dump-options` | | Extra options for the dump binary |
 | `--backup-before-import` | | Dump the target database before it is overwritten |
 | `--no-check-dump` | | Import without checking the dump is complete (present, intact, fully written) |
+| `--no-anonymize` | | Skip the target's [`anonymize` rules](/configuration/anonymization#skipping-anonymization) for this run |
 | `--target-after-dump` | | Additional dump to import on the target after the main import |
 
 ### Legacy dump flags from db-sync-tool
