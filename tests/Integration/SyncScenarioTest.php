@@ -372,6 +372,19 @@ final class SyncScenarioTest extends TestCase
         self::assertSame(0, (int) trim($plaintext), 'no plaintext address survives');
     }
 
+    #[Test]
+    public function noAnonymizeImportsTheOriginDataUnmasked(): void
+    {
+        $result = $this->runSyncTool('www2', 'anonymize.yaml', ['--no-anonymize', '--output=ci']);
+        $log = $result->getOutput().$result->getErrorOutput();
+        self::assertTrue($result->isSuccessful(), $log);
+        self::assertStringContainsString('WARNING: Anonymization skipped', $log);
+        self::assertStringNotContainsString('Anonymizing data', $log);
+
+        $plaintext = $this->compose(['exec', '-T', 'db2', 'mariadb', '-udb', '-pdb', 'db', '-N', '-e', "SELECT COUNT(*) FROM account WHERE email = 'alice@example.com'"])->getOutput();
+        self::assertSame(1, (int) trim($plaintext), 'the origin address arrives unmasked');
+    }
+
     /**
      * The config's origin is the remote www1, which the command must never need:
      * only the local db2 is masked in place, with no dump, transfer or import.
