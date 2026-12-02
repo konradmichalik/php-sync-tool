@@ -156,6 +156,11 @@ sync, and because the whole block goes over in a single call there is no window
 in which some columns are masked and others are not. Reporting success while
 leaving a copy full of plaintext behind would defeat the point of the feature.
 
+An abort does not undo the import, so a failed masking step leaves the target with
+unmasked data. The error says so, and the plaintext dump is removed from both
+endpoints (an endpoint with `keep_dumps` keeps it). Do not use that copy: sync
+again or clear the database.
+
 Masking is independent of how the target's credentials were obtained. It applies
 just the same when they come from
 [framework auto-detection](/getting-started/) via `path` as when the `db` block

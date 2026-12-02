@@ -15,7 +15,7 @@ namespace KonradMichalik\SyncTool\Tests\Unit;
 
 use KonradMichalik\SyncTool\Backup\DumpFileNamer;
 use KonradMichalik\SyncTool\Config\SyncConfig;
-use KonradMichalik\SyncTool\Exception\SyncException;
+use KonradMichalik\SyncTool\Exception\{InterruptedException, SyncException};
 use KonradMichalik\SyncTool\Mode\SyncPlan;
 use KonradMichalik\SyncTool\Output\Progress\NullSyncProgress;
 use KonradMichalik\SyncTool\Remote\{CommandRunner, FileSync};
@@ -24,6 +24,7 @@ use KonradMichalik\SyncTool\Sync;
 use KonradMichalik\SyncTool\Tests\Fixture\{FakeRunnerFactory, Plans, RecordingCommandRunner, RecordingSyncProgress};
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Throwable;
 
 use function array_filter;
 use function count;
@@ -812,6 +813,74 @@ final class SyncTest extends TestCase
     }
 
     #[Test]
+    public function aFailedMaskingStatementSaysTheTargetHoldsUnmaskedDataAndRemovesTheDump(): void
+    {
+        [$recorder, $exception] = $this->failingRun($this->maskedConfig(), 'CONCAT(MD5(');
+
+        self::assertInstanceOf(SyncException::class, $exception);
+        self::assertStringContainsString('unmasked', $exception->getMessage());
+        self::assertNotNull($exception->getPrevious(), 'the original failure stays reachable');
+        self::assertGreaterThan(0, $this->countCommands($recorder, "rm -f '/tmp/sync-tool_"), 'the plaintext dump is removed');
+    }
+
+    #[Test]
+    public function aFailedMaskingStatementKeepsADumpTheEndpointRetains(): void
+    {
+        [$recorder] = $this->failingRun($this->maskedConfig(['keep_dumps' => 3]), 'CONCAT(MD5(');
+
+        self::assertSame(0, $this->countCommands($recorder, "rm -f '/tmp/sync-tool_"), 'keep_dumps still wins');
+    }
+
+    #[Test]
+    public function aFailedMaskingOfAnImportFileKeepsTheFileAndStillWarns(): void
+    {
+        $config = SyncConfig::fromArray([
+            'import' => '/backups/manual.sql.gz',
+            'origin' => ['path' => '/var/www', 'db' => ['name' => 'a', 'user' => 'a', 'password' => 'a']],
+            'target' => [
+                'path' => '/var/www2',
+                'db' => ['name' => 'b', 'user' => 'b', 'password' => 'b'],
+                'anonymize' => ['fe_users' => ['email' => 'email']],
+            ],
+        ]);
+
+        [$recorder, $exception] = $this->failingRun($config, 'CONCAT(MD5(', Plans::importLocal());
+
+        self::assertStringContainsString('unmasked', $exception->getMessage());
+        self::assertSame(0, $this->countCommands($recorder, 'rm -f'), 'the file the user supplied stays');
+    }
+
+    #[Test]
+    public function anInterruptedMaskingKeepsItsTypeAndRemovesTheDump(): void
+    {
+        [$recorder, $exception] = $this->failingRun($this->maskedConfig(), interruptOn: 'CONCAT(MD5(');
+
+        self::assertInstanceOf(InterruptedException::class, $exception);
+        self::assertStringContainsString('unmasked', $exception->getMessage());
+        self::assertGreaterThan(0, $this->countCommands($recorder, "rm -f '/tmp/sync-tool_"));
+    }
+
+    #[Test]
+    public function aFailedPostSqlAfterSuccessfulMaskingKeepsTheDumpAndTheMessage(): void
+    {
+        $config = $this->maskedConfig(['post_sql' => ['UPDATE marker SET done = 1']]);
+
+        [$recorder, $exception] = $this->failingRun($config, 'UPDATE marker');
+
+        self::assertStringNotContainsString('unmasked', $exception->getMessage(), 'masking already succeeded');
+        self::assertSame(0, $this->countCommands($recorder, "rm -f '/tmp/sync-tool_"));
+    }
+
+    #[Test]
+    public function aFailedImportKeepsTheDumpForARetry(): void
+    {
+        [$recorder, $exception] = $this->failingRun($this->maskedConfig(), '| mysql');
+
+        self::assertStringNotContainsString('unmasked', $exception->getMessage());
+        self::assertSame(0, $this->countCommands($recorder, "rm -f '/tmp/sync-tool_"));
+    }
+
+    #[Test]
     public function aFailedMaskingStatementAbortsTheSyncBeforePostSql(): void
     {
         $config = $this->localConfig([
@@ -872,6 +941,36 @@ final class SyncTest extends TestCase
         }
 
         self::fail(sprintf('No command containing "%s" was run', $needle));
+    }
+
+    /**
+     * @return array{RecordingCommandRunner, Throwable}
+     */
+    private function failingRun(SyncConfig $config, ?string $throwOn = null, ?SyncPlan $plan = null, ?string $interruptOn = null): array
+    {
+        $recorder = new RecordingCommandRunner(self::DEFAULT_RESPONSES, $throwOn, interruptOn: $interruptOn);
+
+        try {
+            $this->syncWith($recorder)->run($config, $plan ?? Plans::syncLocal());
+        } catch (SyncException|InterruptedException $exception) {
+            return [$recorder, $exception];
+        }
+
+        self::fail('Expected the sync to abort.');
+    }
+
+    /**
+     * @param array<string, mixed> $targetOverrides
+     */
+    private function maskedConfig(array $targetOverrides = []): SyncConfig
+    {
+        return $this->localConfig([
+            'target' => $targetOverrides + [
+                'path' => '/t',
+                'db' => ['name' => 'app', 'user' => 'u', 'password' => 'p'],
+                'anonymize' => ['fe_users' => ['email' => 'email']],
+            ],
+        ]);
     }
 
     /**

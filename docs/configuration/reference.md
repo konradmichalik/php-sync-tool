@@ -187,7 +187,11 @@ Generated dumps are named `sync-tool_<database>_<YYYY-MM-DD_HH-MM-SS>_<random>.s
 and are created with mode `600`. A copy moved by rsync keeps the group read and
 write bits (`660`), and nobody else gets access. After a successful import the
 dump is removed from both endpoints, unless that endpoint sets `keep_dumps` or
-the sync runs with `keep_dump`. A failed import leaves it in place. Three things
+the sync runs with `keep_dump`. A failed import leaves it in place for a retry.
+
+A failed masking step (`anonymize`) is the exception: the import is done and the
+dump holds unmasked data, so it is removed anyway, unless an endpoint sets
+`keep_dumps`. Three things
 follow from the name and the lifetime:
 
 - **`keep_dumps` only ever deletes dumps the tool wrote itself.** Retention globs

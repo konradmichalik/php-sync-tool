@@ -19,7 +19,7 @@ use KonradMichalik\SyncTool\Config\{ClientConfig, DatabaseConfig, SyncConfig};
 use KonradMichalik\SyncTool\Database\Driver\{DatabaseDriver, DriverFactory};
 use KonradMichalik\SyncTool\Database\{DumpRequest, RemoteFileWriter, ServerProbe, TableStatements};
 use KonradMichalik\SyncTool\Enum\{Framework, LifecyclePhase, LogChannel};
-use KonradMichalik\SyncTool\Exception\SyncException;
+use KonradMichalik\SyncTool\Exception\{InterruptedException, SyncException};
 use KonradMichalik\SyncTool\Lifecycle\ScriptRunner;
 use KonradMichalik\SyncTool\Mode\SyncPlan;
 use KonradMichalik\SyncTool\Output\Progress\{NullSyncProgress, SyncProgress};
@@ -296,12 +296,43 @@ final readonly class Sync
             $this->progress->advance();
 
             $this->importAfterDump($client, $runner, $driver, $credentialsPath);
-            $this->anonymizeData($client, $runner, $driver, $credentialsPath);
+
+            try {
+                $this->anonymizeData($client, $runner, $driver, $credentialsPath);
+            } catch (SyncException|InterruptedException $exception) {
+                throw $this->afterFailedMasking($config, $plan, $dumpName, $exception);
+            }
+
             $this->runPostSql($client, $runner, $driver, $credentialsPath);
             $this->pruneDumps($client, $runner);
         } finally {
             $this->cleanupCredentials($client, $runner, $credentialsPath);
         }
+    }
+
+    /**
+     * The import is done, so the dump has no retry value left, while the target
+     * holds unmasked data. The plaintext dump goes too (unless an endpoint retains
+     * it), and the error says what state the target is in. A masking rerun is no
+     * way out: the `anonymize` command refuses remote targets, and rows a partial
+     * run already hashed would be hashed again.
+     */
+    private function afterFailedMasking(SyncConfig $config, SyncPlan $plan, string $dumpName, SyncException|InterruptedException $exception): SyncException|InterruptedException
+    {
+        if (!$plan->isImport()) {
+            try {
+                $this->removeDumps($config, $dumpName);
+            } catch (SyncException $cleanup) {
+                // The masking failure is the news, a failed cleanup must not replace it
+                ($this->log)('The plaintext dump could not be removed: '.$cleanup->getMessage());
+            }
+        }
+
+        $message = $exception->getMessage().' The target now holds unmasked data: sync again or clear the database.';
+
+        return $exception instanceof InterruptedException
+            ? new InterruptedException($message, previous: $exception)
+            : new SyncException($message, previous: $exception);
     }
 
     /**
@@ -463,8 +494,8 @@ final readonly class Sync
     /**
      * Masks the imported copy. Runs after every import step, so rows brought in by
      * `after_dump` are covered too, and before `post_sql`, so custom SQL sees
-     * already-masked data. A failing statement aborts the sync rather than leaving
-     * a copy with plaintext data behind.
+     * already-masked data. A failing statement aborts the sync but does not undo
+     * the import, so the target stays unmasked.
      */
     private function anonymizeData(ClientConfig $client, CommandRunner $runner, DatabaseDriver $driver, string $credentialsPath): void
     {

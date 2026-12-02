@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\SyncTool\Tests\Fixture;
 
 use Closure;
-use KonradMichalik\SyncTool\Exception\SyncException;
+use KonradMichalik\SyncTool\Exception\{InterruptedException, SyncException};
 use KonradMichalik\SyncTool\Remote\CommandRunner;
 
 use function str_contains;
@@ -51,6 +51,7 @@ final class RecordingCommandRunner implements CommandRunner
         array $responses = [],
         private readonly ?string $throwOn = null,
         private readonly array $streams = [],
+        private readonly ?string $interruptOn = null,
     ) {
         $this->responses = $responses + self::AMBIENT_RESPONSES;
     }
@@ -66,6 +67,10 @@ final class RecordingCommandRunner implements CommandRunner
                     $onOutput($chunk);
                 }
             }
+        }
+
+        if (null !== $this->interruptOn && str_contains($command, $this->interruptOn)) {
+            throw new InterruptedException('Interrupted by SIGINT');
         }
 
         if (null !== $this->throwOn && str_contains($command, $this->throwOn)) {
