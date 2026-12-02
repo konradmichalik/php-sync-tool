@@ -172,7 +172,7 @@ column that doesn't exist (a heavily customized installation, or a framework
 other than TYPO3) fails the same way a hand-written rule against the wrong
 column would: the anonymize statement aborts the sync rather than silently
 masking nothing, since every rule still runs in the single database
-invocation described below.
+invocation and transaction described below.
 
 ## When it runs
 
@@ -186,10 +186,12 @@ That order is deliberate. It runs after every import step, so rows brought in by
 [after-dump import](/configuration/advanced#after-dump-import) are masked too,
 and before `post_sql`, so your own statements already see masked data.
 
-Every rule is applied in one database invocation. A failing statement aborts the
-sync, and because the whole block goes over in a single call there is no window
-in which some columns are masked and others are not. Reporting success while
-leaving a copy full of plaintext behind would defeat the point of the feature.
+Every rule is applied in one database invocation and one transaction. A failing
+statement aborts the sync and rolls back the rules before it, so the copy is never
+half masked. That holds when every masked table is InnoDB, which TYPO3 uses. A
+MyISAM table cannot be rolled back, so discard the copy after a failure either
+way. Reporting success while leaving a copy full of plaintext behind would defeat
+the point of the feature.
 
 An abort does not undo the import, so a failed masking step leaves the target with
 unmasked data. The error says so, and the plaintext dump is removed from both
@@ -286,3 +288,10 @@ Neither `post_sql` nor the `scripts` lifecycle hooks run around it.
 The same rules work unchanged. The tool emits the dialect of the configured
 database system, so `hash` becomes `md5(col)` and `email` becomes
 `md5(col) || '@example.invalid'`. See [PostgreSQL](/configuration/postgresql).
+
+Table and column names are double-quoted, so PostgreSQL matches them by their exact
+case: write `realName`, not `realname`, for a column created as `"realName"` (the
+way TYPO3 creates it), and the reverse for a column created unquoted, which
+PostgreSQL stores in lowercase. A name written in the wrong case fails the
+statement and aborts the sync. A schema-qualified table such as `public.fe_users`
+works on PostgreSQL only, MySQL reads it as one table name.

@@ -131,6 +131,10 @@ final readonly class MysqlDriver implements DatabaseDriver
         return $this->tables->foreignKeyDisabledBatch(array_map($this->tables->truncateStatement(...), $tables));
     }
 
+    /**
+     * One transaction: `mysql -e` commits each UPDATE before a later one fails, so the
+     * dropped connection has to roll them back (InnoDB only).
+     */
     public function anonymizeStatements(array $rules, string $salt = ''): array
     {
         $statements = [];
@@ -149,7 +153,7 @@ final readonly class MysqlDriver implements DatabaseDriver
             });
         }
 
-        return $statements;
+        return [] === $statements ? [] : ['START TRANSACTION;', ...$statements, 'COMMIT;'];
     }
 
     public function unsupportedFeatures(SyncConfig $config, DatabaseConfig $db): array

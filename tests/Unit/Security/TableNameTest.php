@@ -83,6 +83,33 @@ final class TableNameTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('postgresNamesProvider')]
+    public function postgresNamesAreDoubleQuotedPerDotSeparatedPart(string $name, string $expected): void
+    {
+        self::assertSame($expected, TableName::sanitizePostgres($name));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function postgresNamesProvider(): iterable
+    {
+        yield 'lowercase' => ['fe_users', '"fe_users"'];
+        yield 'mixed case keeps its case' => ['realName', '"realName"'];
+        yield 'schema qualified' => ['public.fe_users', '"public"."fe_users"'];
+        yield 'hyphen and dollar' => ['my-table$1', '"my-table$1"'];
+    }
+
+    #[Test]
+    #[DataProvider('injectionProvider')]
+    public function postgresQuotingRejectsInjectionAttempts(string $table): void
+    {
+        $this->expectException(ValidationException::class);
+
+        TableName::sanitizePostgres($table);
+    }
+
+    #[Test]
     public function validateReturnsTheNameWithoutAnyQuoting(): void
     {
         self::assertSame('cache_pages', TableName::validate('cache_pages'));

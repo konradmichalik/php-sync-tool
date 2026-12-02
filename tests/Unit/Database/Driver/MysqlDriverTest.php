@@ -183,10 +183,12 @@ final class MysqlDriverTest extends TestCase
         ]);
 
         self::assertSame([
+            'START TRANSACTION;',
             "UPDATE `fe_users` SET `email` = CONCAT(MD5(`email`), '@example.invalid');",
             'UPDATE `fe_users` SET `password` = MD5(`password`);',
             "UPDATE `fe_users` SET `name` = 'Redacted';",
             'UPDATE `sys_log` SET `details` = NULL;',
+            'COMMIT;',
         ], $statements);
     }
 
@@ -198,8 +200,10 @@ final class MysqlDriverTest extends TestCase
     public function aSaltIsConcatenatedBeforeHashingAsAHexLiteral(): void
     {
         self::assertSame([
+            'START TRANSACTION;',
             "UPDATE `fe_users` SET `email` = CONCAT(MD5(CONCAT(CONVERT(UNHEX('706527705c706572') USING utf8mb4), `email`)), '@example.invalid');",
             "UPDATE `fe_users` SET `password` = MD5(CONCAT(CONVERT(UNHEX('706527705c706572') USING utf8mb4), `password`));",
+            'COMMIT;',
         ], $this->driver->anonymizeStatements([
             new AnonymizationRule('fe_users', 'email', AnonymizationStrategy::Email),
             new AnonymizationRule('fe_users', 'password', AnonymizationStrategy::Hash),
@@ -213,18 +217,18 @@ final class MysqlDriverTest extends TestCase
             new AnonymizationRule('fe_users', 'name', AnonymizationStrategy::FakeName),
         ]);
 
-        self::assertCount(1, $statements);
-        self::assertStringStartsWith('UPDATE `fe_users` SET `name` = ELT(1 + (CONV(SUBSTRING(MD5(`name`), 1, 8), 16, 10) MOD 20), ', $statements[0]);
-        self::assertStringContainsString("'Alice Johnson'", $statements[0]);
-        self::assertStringContainsString("'Tara Lewis'", $statements[0]);
-        self::assertStringEndsWith(');', $statements[0]);
+        self::assertCount(3, $statements);
+        self::assertStringStartsWith('UPDATE `fe_users` SET `name` = ELT(1 + (CONV(SUBSTRING(MD5(`name`), 1, 8), 16, 10) MOD 20), ', $statements[1]);
+        self::assertStringContainsString("'Alice Johnson'", $statements[1]);
+        self::assertStringContainsString("'Tara Lewis'", $statements[1]);
+        self::assertStringEndsWith(');', $statements[1]);
     }
 
     #[Test]
     public function buildsADeterministicFakePhoneNumberFromTheExistingValue(): void
     {
         self::assertSame(
-            ["UPDATE `fe_users` SET `telephone` = CONCAT('+1-202-555-01', LPAD(CONV(SUBSTRING(MD5(`telephone`), 1, 8), 16, 10) MOD 100, 2, '0'));"],
+            ['START TRANSACTION;', "UPDATE `fe_users` SET `telephone` = CONCAT('+1-202-555-01', LPAD(CONV(SUBSTRING(MD5(`telephone`), 1, 8), 16, 10) MOD 100, 2, '0'));", 'COMMIT;'],
             $this->driver->anonymizeStatements([
                 new AnonymizationRule('fe_users', 'telephone', AnonymizationStrategy::FakePhone),
             ]),
@@ -235,7 +239,7 @@ final class MysqlDriverTest extends TestCase
     public function escapesASingleQuoteInAStaticValue(): void
     {
         self::assertSame(
-            ["UPDATE `fe_users` SET `name` = 'O''Brien';"],
+            ['START TRANSACTION;', "UPDATE `fe_users` SET `name` = 'O''Brien';", 'COMMIT;'],
             $this->driver->anonymizeStatements([
                 new AnonymizationRule('fe_users', 'name', AnonymizationStrategy::StaticValue, "O'Brien"),
             ]),

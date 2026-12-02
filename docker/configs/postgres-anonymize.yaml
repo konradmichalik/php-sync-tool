@@ -1,0 +1,36 @@
+# PostgreSQL masking scenario, driven from inside www2: a RECEIVER sync whose
+# target masks a table with a mixed-case column (`"realName"`, created quoted the
+# way TYPO3 does), which only works when the identifiers are double-quoted.
+#
+# Run: docker compose exec www2 php /app/bin/sync-tool \
+#        -f /app/docker/configs/postgres-anonymize.yaml -y
+use_sshpass: true
+ssh_strict_host_key_checking: false
+
+origin:
+  host: www1
+  user: root
+  password: root
+  port: 22
+  dump_dir: /tmp/
+  db:
+    type: postgres
+    name: db
+    host: pgdb1
+    user: db
+    password: db
+    port: 5432
+
+target:
+  dump_dir: /tmp/
+  db:
+    type: postgres
+    name: db
+    host: pgdb2
+    user: db
+    password: db
+    port: 5432
+  anonymize:
+    pq_users:
+      realName: {strategy: static, value: Redacted}
+      email: email

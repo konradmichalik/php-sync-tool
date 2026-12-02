@@ -84,8 +84,11 @@ a transaction such as `CREATE INDEX CONCURRENTLY`, fails or ends that transactio
 early.
 
 Only the `public` schema is considered when tables are listed for
-`clear_database` or for a wildcard in `ignore_table`. Table names are treated as
-lowercase identifiers, so mixed-case PostgreSQL tables are out of scope.
+`clear_database` or for a wildcard in `ignore_table`. Table names there and in
+`truncate_table` are treated as lowercase identifiers, so mixed-case PostgreSQL
+tables are out of scope for them.
+The `anonymize` rules are the exception: their names are quoted and taken as
+written.
 
 ## Options that do not apply
 

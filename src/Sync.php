@@ -322,7 +322,7 @@ final readonly class Sync
      * dump has no retry value left. The plaintext dump goes too (unless an endpoint
      * retains it), and the error says what state the target is in. A masking rerun
      * is no way out: the `anonymize` command refuses remote targets, and rows a
-     * partial run already hashed would be hashed again.
+     * MyISAM table already hashed (it cannot roll back) would be hashed again.
      */
     private function afterUnmaskedImport(SyncConfig $config, SyncPlan $plan, string $dumpName, SyncException|InterruptedException $exception): SyncException|InterruptedException
     {
@@ -538,7 +538,7 @@ final readonly class Sync
         $this->progress->phase('Anonymizing data');
 
         // One invocation for every rule: each extra exec is a full round trip to
-        // the target, and a partially masked copy is worse than none.
+        // the target, and the driver's transaction rolls every rule back on a failure.
         $command = $driver->execCommand($client->db, $credentialsPath, implode(' ', $statements));
         $this->logCommand($command);
         $runner->run($command);
