@@ -509,7 +509,7 @@ final readonly class Sync
         $this->progress->phase('Anonymizing data');
 
         // One invocation for every rule: each extra exec is a full round trip to
-        // the target, and a partially masked copy is worse than none.
+        // the target, and the driver's transaction rolls every rule back on a failure.
         $command = $driver->execCommand($client->db, $credentialsPath, implode(' ', $statements));
         $this->logCommand($command);
         $runner->run($command);

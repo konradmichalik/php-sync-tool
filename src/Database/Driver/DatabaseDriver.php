@@ -87,7 +87,8 @@ interface DatabaseDriver
     public function truncateTablesStatement(array $tables): ?string;
 
     /**
-     * One UPDATE statement per masking rule, in the dialect of this system.
+     * The masking batch in the dialect of this system: one UPDATE per rule, plus the
+     * transaction control a dialect needs to make the batch all-or-nothing.
      *
      * @param list<AnonymizationRule> $rules
      * @param string                  $salt  concatenated before hashing in `hash` and `email`, so a word list alone no longer recovers the values
