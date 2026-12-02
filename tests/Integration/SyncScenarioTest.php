@@ -386,6 +386,32 @@ final class SyncScenarioTest extends TestCase
     }
 
     /**
+     * The import is done when masking fails, so the target holds plaintext. The
+     * error has to say so, and the plaintext dump must not stay on either endpoint.
+     */
+    #[Test]
+    public function aFailedMaskingStepWarnsAndLeavesNoPlaintextDumpBehind(): void
+    {
+        foreach (['www1', 'www2'] as $node) {
+            $this->compose(['exec', '-T', $node, 'sh', '-c', 'rm -f /tmp/sync-tool_*.sql.gz']);
+        }
+
+        $result = $this->runSyncTool('www2', 'anonymize-failing.yaml');
+        $log = $result->getOutput().$result->getErrorOutput();
+
+        self::assertFalse($result->isSuccessful(), 'the sync aborts');
+        self::assertStringContainsString('The target now holds unmasked data', $log);
+
+        $plaintext = $this->compose(['exec', '-T', 'db2', 'mariadb', '-udb', '-pdb', 'db', '-N', '-e', "SELECT COUNT(*) FROM account WHERE email = 'alice@example.com'"])->getOutput();
+        self::assertSame(1, (int) trim($plaintext), 'the warning is true: the origin address is in the target');
+
+        foreach (['www1', 'www2'] as $node) {
+            $left = $this->compose(['exec', '-T', $node, 'sh', '-c', 'ls /tmp/sync-tool_*.sql.gz 2>/dev/null | wc -l'])->getOutput();
+            self::assertSame(0, (int) trim($left), sprintf('no plaintext dump stays on %s', $node));
+        }
+    }
+
+    /**
      * The config's origin is the remote www1, which the command must never need:
      * only the local db2 is masked in place, with no dump, transfer or import.
      */
