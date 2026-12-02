@@ -872,12 +872,40 @@ final class SyncTest extends TestCase
     }
 
     #[Test]
-    public function aFailedImportKeepsTheDumpForARetry(): void
+    public function aFailedMysqlImportWarnsThatTheTargetMayHoldUnmaskedRowsAndKeepsTheDump(): void
     {
         [$recorder, $exception] = $this->failingRun($this->maskedConfig(), '| mysql');
 
+        self::assertStringContainsString('may hold unmasked', $exception->getMessage());
+        self::assertSame(0, $this->countCommands($recorder, "rm -f '/tmp/sync-tool_"), 'the dump stays for a retry');
+    }
+
+    #[Test]
+    public function aFailedAfterDumpImportSaysTheTargetHoldsUnmaskedDataAndRemovesTheDump(): void
+    {
+        $config = $this->maskedConfig(['after_dump' => '/tmp/extra.sql']);
+
+        [$recorder, $exception] = $this->failingRun($config, '/tmp/extra.sql');
+
+        self::assertStringContainsString('now holds unmasked data', $exception->getMessage());
+        self::assertGreaterThan(0, $this->countCommands($recorder, "rm -f '/tmp/sync-tool_"), 'the main import is done, the plaintext dump goes');
+    }
+
+    #[Test]
+    public function aFailedImportWithoutMaskingRulesKeepsTheMessage(): void
+    {
+        [, $exception] = $this->failingRun($this->localConfig(), '| mysql');
+
         self::assertStringNotContainsString('unmasked', $exception->getMessage());
-        self::assertSame(0, $this->countCommands($recorder, "rm -f '/tmp/sync-tool_"));
+    }
+
+    #[Test]
+    public function anInterruptedImportKeepsItsTypeAndWarns(): void
+    {
+        [, $exception] = $this->failingRun($this->maskedConfig(), interruptOn: '| mysql');
+
+        self::assertInstanceOf(InterruptedException::class, $exception);
+        self::assertStringContainsString('may hold unmasked', $exception->getMessage());
     }
 
     #[Test]

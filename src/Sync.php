@@ -292,15 +292,22 @@ final readonly class Sync
             ($this->log)('Importing dump into target');
             $this->logCommand($command);
             $this->progress->phase('Importing dump');
-            $runner->run($command);
-            $this->progress->advance();
+            $imported = false;
 
-            $this->importAfterDump($client, $runner, $driver, $credentialsPath);
+            try {
+                $runner->run($command);
+                $imported = true;
+                $this->progress->advance();
+
+                $this->importAfterDump($client, $runner, $driver, $credentialsPath);
+            } catch (SyncException|InterruptedException $exception) {
+                throw $this->afterFailedImport($config, $plan, $dumpName, $imported, $exception);
+            }
 
             try {
                 $this->anonymizeData($client, $runner, $driver, $credentialsPath);
             } catch (SyncException|InterruptedException $exception) {
-                throw $this->afterFailedMasking($config, $plan, $dumpName, $exception);
+                throw $this->afterUnmaskedImport($config, $plan, $dumpName, $exception);
             }
 
             $this->runPostSql($client, $runner, $driver, $credentialsPath);
@@ -311,24 +318,46 @@ final readonly class Sync
     }
 
     /**
-     * The import is done, so the dump has no retry value left, while the target
-     * holds unmasked data. The plaintext dump goes too (unless an endpoint retains
-     * it), and the error says what state the target is in. A masking rerun is no
-     * way out: the `anonymize` command refuses remote targets, and rows a partial
-     * run already hashed would be hashed again.
+     * The main import succeeded, so the target certainly holds unmasked data and the
+     * dump has no retry value left. The plaintext dump goes too (unless an endpoint
+     * retains it), and the error says what state the target is in. A masking rerun
+     * is no way out: the `anonymize` command refuses remote targets, and rows a
+     * partial run already hashed would be hashed again.
      */
-    private function afterFailedMasking(SyncConfig $config, SyncPlan $plan, string $dumpName, SyncException|InterruptedException $exception): SyncException|InterruptedException
+    private function afterUnmaskedImport(SyncConfig $config, SyncPlan $plan, string $dumpName, SyncException|InterruptedException $exception): SyncException|InterruptedException
     {
         if (!$plan->isImport()) {
             try {
                 $this->removeDumps($config, $dumpName);
             } catch (SyncException $cleanup) {
-                // The masking failure is the news, a failed cleanup must not replace it
+                // The original failure is the news, a failed cleanup must not replace it
                 ($this->log)('The plaintext dump could not be removed: '.$cleanup->getMessage());
             }
         }
 
-        $message = $exception->getMessage().' The target now holds unmasked data: sync again or clear the database.';
+        return $this->withNote($exception, 'The target now holds unmasked data: sync again or clear the database.');
+    }
+
+    /**
+     * After the main import the target holds unmasked data for certain. A failed main
+     * import is uncertain: a MySQL import keeps the rows it got through, and a
+     * PostgreSQL one that `psql` committed still fails the step when `gunzip` exits
+     * non-zero. So the note says "may", and the dump stays for a retry.
+     */
+    private function afterFailedImport(SyncConfig $config, SyncPlan $plan, string $dumpName, bool $imported, SyncException|InterruptedException $exception): SyncException|InterruptedException
+    {
+        if ([] === $config->target->anonymize) {
+            return $exception;
+        }
+
+        return $imported
+            ? $this->afterUnmaskedImport($config, $plan, $dumpName, $exception)
+            : $this->withNote($exception, 'The import stopped part way, so the target may hold unmasked data: sync again or clear the database.');
+    }
+
+    private function withNote(SyncException|InterruptedException $exception, string $note): SyncException|InterruptedException
+    {
+        $message = $exception->getMessage().' '.$note;
 
         return $exception instanceof InterruptedException
             ? new InterruptedException($message, previous: $exception)

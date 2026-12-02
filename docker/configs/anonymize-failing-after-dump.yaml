@@ -1,0 +1,39 @@
+# Failed after_dump scenario: the main dump is imported, then the additional dump
+# fails, so the target keeps unmasked data and the error has to say so.
+#
+# Run: docker compose exec www2 sh -c 'echo "INSERT INTO no_such_table VALUES (1);" > /tmp/sync-tool-bad-after-dump.sql'
+#      docker compose exec www2 php /app/bin/sync-tool \
+#        -f /app/docker/configs/anonymize-failing-after-dump.yaml -y
+use_sshpass: true
+ssh_strict_host_key_checking: false
+
+origin:
+  host: www1
+  user: root
+  password: root
+  port: 22
+  dump_dir: /tmp/
+  db:
+    name: db
+    host: db1
+    user: db
+    password: db
+    port: 3306
+
+target:
+  dump_dir: /tmp/
+  after_dump: /tmp/sync-tool-bad-after-dump.sql
+  db:
+    name: db
+    host: db2
+    user: db
+    password: db
+    port: 3306
+  anonymize:
+    account:
+      email: email
+      password: hash
+      display_name:
+        strategy: static
+        value: Redacted
+      notes: 'null'
