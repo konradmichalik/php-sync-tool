@@ -505,6 +505,64 @@ final class SyncScenarioTest extends TestCase
         self::assertSame(1, (int) trim($plaintext), 'the copy is entirely unmasked, not half and half');
     }
 
+    /** A text column that looks personal and has no rule is reported on the origin, and the sync still runs. */
+    #[Test]
+    public function aPersonalLookingColumnWithoutARuleIsReported(): void
+    {
+        $this->mysql('db1', 'DROP TABLE IF EXISTS pii_probe; CREATE TABLE pii_probe (id INT, sender_mail VARCHAR(255));');
+
+        try {
+            $result = $this->runSyncTool('www2', 'anonymize.yaml', ['--output=ci']);
+            $log = $result->getOutput().$result->getErrorOutput();
+
+            self::assertTrue($result->isSuccessful(), $log);
+            self::assertStringContainsString('WARNING: 1 column looks personal and has no anonymize rule', $log);
+            self::assertStringContainsString('pii_probe.sender_mail', $log);
+            self::assertStringNotContainsString('account.email', $log, 'a column with a rule is not reported');
+        } finally {
+            $this->mysql('db1', 'DROP TABLE IF EXISTS pii_probe;');
+            $this->mysql('db2', 'DROP TABLE IF EXISTS pii_probe;');
+        }
+    }
+
+    #[Test]
+    public function aStrictCheckStopsTheSyncBeforeAnythingIsDumped(): void
+    {
+        $this->compose(['exec', '-T', 'www1', 'sh', '-c', 'rm -f /tmp/sync-tool_*.sql.gz']);
+        $this->mysql('db1', 'DROP TABLE IF EXISTS pii_probe; CREATE TABLE pii_probe (id INT, sender_mail VARCHAR(255));');
+
+        try {
+            $result = $this->runSyncTool('www2', 'anonymize-pii-strict.yaml', ['--output=ci']);
+            $log = $result->getOutput().$result->getErrorOutput();
+
+            self::assertFalse($result->isSuccessful(), 'the sync aborts');
+            self::assertStringContainsString('pii_probe.sender_mail', $log);
+
+            $dumps = $this->compose(['exec', '-T', 'www1', 'sh', '-c', 'ls /tmp/sync-tool_*.sql.gz 2>/dev/null | wc -l'])->getOutput();
+            self::assertSame(0, (int) trim($dumps), 'nothing was dumped on the origin');
+        } finally {
+            $this->mysql('db1', 'DROP TABLE IF EXISTS pii_probe;');
+        }
+    }
+
+    #[Test]
+    public function postgresReportsAPersonalLookingColumnWithoutARule(): void
+    {
+        $this->postgres('pgdb1', 'DROP TABLE IF EXISTS pii_probe; CREATE TABLE pii_probe (id int, sender_mail text);');
+
+        try {
+            $result = $this->runSyncTool('www2', 'postgres-pii.yaml', ['--output=ci']);
+            $log = $result->getOutput().$result->getErrorOutput();
+
+            self::assertTrue($result->isSuccessful(), $log);
+            self::assertStringContainsString('pii_probe.sender_mail', $log);
+            self::assertStringNotContainsString('person.name', $log, 'a column with a rule is not reported');
+        } finally {
+            $this->postgres('pgdb1', 'DROP TABLE IF EXISTS pii_probe');
+            $this->postgres('pgdb2', 'DROP TABLE IF EXISTS pii_probe');
+        }
+    }
+
     /**
      * The config's origin is the remote www1, which the command must never need:
      * only the local db2 is masked in place, with no dump, transfer or import.

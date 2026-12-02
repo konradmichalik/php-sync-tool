@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\SyncTool\Tests\Unit\Config;
 
 use KonradMichalik\SyncTool\Config\{ClientConfig, DatabaseConfig, JumpHostConfig};
-use KonradMichalik\SyncTool\Enum\AnonymizationStrategy;
+use KonradMichalik\SyncTool\Enum\{AnonymizationStrategy, PiiCheckMode};
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -179,5 +179,23 @@ final class ValueObjectTest extends TestCase
     public function clientConfigHasNoRulesWithoutAnAnonymizationBlock(): void
     {
         self::assertSame([], ClientConfig::fromArray(['path' => '/var/www'])->anonymize);
+    }
+
+    #[Test]
+    public function aClientWarnsAboutUnmaskedPersonalColumnsUnlessToldOtherwise(): void
+    {
+        $client = ClientConfig::fromArray(['path' => '/t']);
+
+        self::assertSame(PiiCheckMode::Warn, $client->piiCheck);
+        self::assertSame([], $client->piiIgnore);
+    }
+
+    #[Test]
+    public function aClientReadsThePiiCheckSettings(): void
+    {
+        $client = ClientConfig::fromArray(['pii_check' => 'strict', 'pii_ignore' => ['sys_template.*']]);
+
+        self::assertSame(PiiCheckMode::Strict, $client->piiCheck);
+        self::assertSame(['sys_template.*'], $client->piiIgnore);
     }
 }

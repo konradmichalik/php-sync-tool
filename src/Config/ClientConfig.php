@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace KonradMichalik\SyncTool\Config;
 
+use KonradMichalik\SyncTool\Enum\PiiCheckMode;
+
 use function get_object_vars;
 use function is_array;
 
@@ -29,6 +31,7 @@ final readonly class ClientConfig
      * @param array<string, string>   $console
      * @param array<string, string>   $scripts
      * @param list<AnonymizationRule> $anonymize
+     * @param list<string>            $piiIgnore
      */
     public function __construct(
         public string $path = '',
@@ -50,6 +53,8 @@ final readonly class ClientConfig
         public string $link = '',
         public array $anonymize = [],
         public string $anonymizeSalt = '',
+        public PiiCheckMode $piiCheck = PiiCheckMode::Warn,
+        public array $piiIgnore = [],
     ) {}
 
     /**
@@ -83,6 +88,8 @@ final readonly class ClientConfig
             link: ConfigAccessor::getString($data, 'link', ''),
             anonymize: AnonymizationRule::fromConfig(self::subArray($data, 'anonymize')),
             anonymizeSalt: ConfigAccessor::getString($data, 'anonymize_salt', ''),
+            piiCheck: PiiCheckMode::fromConfigValue(ConfigAccessor::getStringOrNull($data, 'pii_check')),
+            piiIgnore: ConfigAccessor::getStringList($data, 'pii_ignore'),
         );
     }
 

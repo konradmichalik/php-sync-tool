@@ -30,6 +30,8 @@ use function sprintf;
  */
 final class ConfigValidator
 {
+    private const TARGET_ONLY_KEYS = ['anonymize', 'anonymize_salt', 'pii_check', 'pii_ignore'];
+
     /**
      * Lifecycle commands. `script` is the documented spelling, `scripts` the one
      * the code has always read, so both are accepted.
@@ -105,6 +107,8 @@ final class ConfigValidator
             "script": %SCRIPT%,
             "scripts": %SCRIPT%,
             "anonymize_salt": {"type": "string"},
+            "pii_check": {"enum": ["off", "warn", "strict"]},
+            "pii_ignore": {"type": "array", "items": {"type": "string"}},
             "anonymize": {
                 "type": "object",
                 "properties": {
@@ -232,8 +236,14 @@ final class ConfigValidator
         foreach (['origin', 'local'] as $key) {
             $endpoint = $config[$key] ?? null;
 
-            if (is_array($endpoint) && ([] !== ($endpoint['anonymize'] ?? []) || '' !== ($endpoint['anonymize_salt'] ?? ''))) {
-                throw new ValidationException(sprintf('Configuration validation failed: "anonymize" and "anonymize_salt" are only supported on the target, not on the %s', $key));
+            if (!is_array($endpoint)) {
+                continue;
+            }
+
+            foreach (self::TARGET_ONLY_KEYS as $option) {
+                if (isset($endpoint[$option]) && [] !== $endpoint[$option] && '' !== $endpoint[$option]) {
+                    throw new ValidationException(sprintf('Configuration validation failed: "%s" are only supported on the target, not on the %s', implode('", "', self::TARGET_ONLY_KEYS), $key));
+                }
             }
         }
     }

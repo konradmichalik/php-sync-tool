@@ -247,6 +247,34 @@ final class MysqlDriverTest extends TestCase
     }
 
     #[Test]
+    public function listsTheTextColumnsOfTheSelectedDatabaseFromTheSchemaOnly(): void
+    {
+        $sql = $this->driver->listTextColumnsSql();
+
+        self::assertStringContainsString('FROM information_schema.COLUMNS', $sql);
+        self::assertStringContainsString('TABLE_SCHEMA = DATABASE()', $sql);
+        self::assertStringContainsString("'BASE TABLE'", $sql);
+        self::assertStringContainsString("'varchar'", $sql);
+        self::assertStringContainsString("'longtext'", $sql);
+        self::assertStringNotContainsString('SELECT *', $sql);
+    }
+
+    #[Test]
+    public function readsTableAndColumnFromTheTabSeparatedClientOutput(): void
+    {
+        self::assertSame(
+            [['tt_address', 'email'], ['fe_users', 'name']],
+            $this->driver->parseColumnList("TABLE_NAME\tCOLUMN_NAME\ntt_address\temail\nfe_users\tname\n"),
+        );
+    }
+
+    #[Test]
+    public function readsNothingFromAnEmptyColumnListing(): void
+    {
+        self::assertSame([], $this->driver->parseColumnList(''));
+    }
+
+    #[Test]
     public function hasNothingToRunWithoutRules(): void
     {
         self::assertSame([], $this->driver->anonymizeStatements([]));

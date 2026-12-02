@@ -241,6 +241,57 @@ final class ConfigValidatorTest extends TestCase
     }
 
     #[Test]
+    public function acceptsAPiiCheckModeAndIgnoreListOnTheTarget(): void
+    {
+        (new ConfigValidator())->validate([
+            'origin' => ['path' => '/o', 'db' => ['name' => 'app']],
+            'target' => [
+                'path' => '/t',
+                'db' => ['name' => 'app'],
+                'anonymize' => ['fe_users' => ['email' => 'email']],
+                'pii_check' => 'strict',
+                'pii_ignore' => ['sys_template.*', '*.mail_template_id'],
+            ],
+        ]);
+
+        $this->addToAssertionCount(1);
+    }
+
+    #[Test]
+    public function rejectsAnUnknownPiiCheckMode(): void
+    {
+        $this->expectException(ValidationException::class);
+
+        (new ConfigValidator())->validate([
+            'origin' => ['path' => '/o', 'db' => ['name' => 'app']],
+            'target' => ['path' => '/t', 'db' => ['name' => 'app'], 'pii_check' => 'loud'],
+        ]);
+    }
+
+    #[Test]
+    public function rejectsAPiiIgnoreEntryThatIsNotAString(): void
+    {
+        $this->expectException(ValidationException::class);
+
+        (new ConfigValidator())->validate([
+            'origin' => ['path' => '/o', 'db' => ['name' => 'app']],
+            'target' => ['path' => '/t', 'db' => ['name' => 'app'], 'pii_ignore' => [['tt_address.email']]],
+        ]);
+    }
+
+    #[Test]
+    public function rejectsPiiCheckOnTheOrigin(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessageMatches('#only supported on the target#');
+
+        (new ConfigValidator())->validate([
+            'origin' => ['path' => '/o', 'db' => ['name' => 'app'], 'pii_check' => 'strict'],
+            'target' => ['path' => '/t', 'db' => ['name' => 'app']],
+        ]);
+    }
+
+    #[Test]
     public function rejectsAnonymizationSaltOnTheOrigin(): void
     {
         $this->expectException(ValidationException::class);

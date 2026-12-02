@@ -224,8 +224,59 @@ flag.
 
 ## Only on the target
 
-`anonymize` on the `origin` is rejected during validation. Masking rewrites rows
-in place, and on the origin that would rewrite the system being copied from.
+`anonymize`, `anonymize_salt`, `pii_check` and `pii_ignore` on the `origin` are
+rejected during validation. Masking rewrites rows in place, and on the origin that
+would rewrite the system being copied from.
+
+## Unmasked personal columns
+
+A rule only protects the columns it names, so a table nobody wrote a rule for goes
+into the copy as it is. Before the dump, the sync therefore compares the origin's
+text columns with your rules and reports those whose name looks personal:
+
+```
+WARNING: 2 columns look personal and have no anonymize rule (checked by name on the origin, no data was read):
+  tt_address.email  suggestion: email
+  tt_address.mobile  suggestion: fake:phone
+Add a rule, list the column under pii_ignore, or set pii_check: off.
+```
+
+The check reads the schema only, never a row. It looks at the text columns of
+the base tables (views are left out; on PostgreSQL only the `public` schema), and
+at the tables the dump contains: `ignore_table` and a narrowed `tables` list are
+respected. Names are compared case-insensitively.
+
+It runs as part of a sync that creates a dump, and only when the target has
+`anonymize` rules. An import of an existing dump, a dump-only run, `--dry-run`, the
+[`anonymize` command](#anonymizing-an-existing-database) and `--no-anonymize` do
+not run it. With `--output=quiet` a `warn` report is not shown, `strict` still
+stops the sync.
+
+```yaml
+target:
+  anonymize:
+    preset: typo3
+  pii_check: strict            # off | warn (default) | strict
+  pii_ignore:
+    - sys_template.*           # every column of a table
+    - '*.mail_template_id'     # a column name in any table
+```
+
+| Mode | What happens |
+|------|--------------|
+| `warn` | The report appears as a warning and the sync goes on. |
+| `strict` | The sync stops before anything is dumped, so nothing leaves the origin. A check that cannot run also stops it. |
+| `off` | No check. |
+
+The match is by name, in whole parts: `sender_mail`, `senderMail`, `vorname` and
+`phone` match, `mailer_id` does not. It knows e-mail, phone, first and last names,
+address, street, ZIP code, city, birth date, IBAN and IP columns. A listing the
+tool cannot read is never taken for a clean schema: `warn` reports that the origin
+could not be checked, `strict` stops. It does not know free
+text, JSON or serialized values, uploaded files, or any column whose name gives
+nothing away, and `username` and `password` stay out on purpose, because the
+`typo3` preset leaves them alone. A quiet check is therefore no proof that the
+copy is clean.
 
 ## What masking cannot do
 

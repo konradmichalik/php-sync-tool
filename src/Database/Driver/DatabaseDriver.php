@@ -75,6 +75,18 @@ interface DatabaseDriver
     public function parseTableList(string $output): array;
 
     /**
+     * Table and column of every text column of the base tables of the selected
+     * database (PostgreSQL: the `public` schema), views left out. Reads the schema
+     * only, never a row, so the personal-column check sees no personal data.
+     */
+    public function listTextColumnsSql(): string;
+
+    /**
+     * @return list<array{string, string}> table and column from the raw client output of listTextColumnsSql()
+     */
+    public function parseColumnList(string $output): array;
+
+    /**
      * One statement that drops all given tables, or null when there is nothing to drop.
      *
      * @param list<string> $tables
