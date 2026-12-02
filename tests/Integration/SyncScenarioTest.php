@@ -459,6 +459,36 @@ final class SyncScenarioTest extends TestCase
         }
     }
 
+    /** A failing after_dump comes after the main import, so the target already holds the unmasked rows. */
+    #[Test]
+    public function aFailedAfterDumpImportWarnsThatTheTargetHoldsUnmaskedData(): void
+    {
+        foreach (['www1', 'www2'] as $node) {
+            $this->compose(['exec', '-T', $node, 'sh', '-c', 'rm -f /tmp/sync-tool_*.sql.gz']);
+        }
+
+        $this->compose(['exec', '-T', 'www2', 'sh', '-c', 'echo "INSERT INTO no_such_table VALUES (1);" > /tmp/sync-tool-bad-after-dump.sql']);
+
+        try {
+            $result = $this->runSyncTool('www2', 'anonymize-failing-after-dump.yaml');
+            $log = $result->getOutput().$result->getErrorOutput();
+
+            self::assertFalse($result->isSuccessful(), 'the sync aborts');
+            self::assertStringContainsString('now holds unmasked data', $log);
+
+            $plaintext = $this->compose(['exec', '-T', 'db2', 'mariadb', '-udb', '-pdb', 'db', '-N', '-e', "SELECT COUNT(*) FROM account WHERE email = 'alice@example.com'"])->getOutput();
+            self::assertSame(1, (int) trim($plaintext), 'the warning is true: the origin address is in the target');
+
+            foreach (['www1', 'www2'] as $node) {
+                $left = $this->compose(['exec', '-T', $node, 'sh', '-c', 'ls /tmp/sync-tool_*.sql.gz 2>/dev/null | wc -l'])->getOutput();
+                self::assertSame(0, (int) trim($left), sprintf('no plaintext dump stays on %s', $node));
+            }
+        } finally {
+            $this->compose(['exec', '-T', 'www2', 'sh', '-c', 'rm -f /tmp/sync-tool-bad-after-dump.sql /tmp/sync-tool_*.sql.gz']);
+            $this->compose(['exec', '-T', 'www1', 'sh', '-c', 'rm -f /tmp/sync-tool_*.sql.gz']);
+        }
+    }
+
     /** A failing second rule must not leave the first one committed: the masking is all or nothing. */
     #[Test]
     public function aFailingMaskingRuleLeavesNoColumnHalfMasked(): void

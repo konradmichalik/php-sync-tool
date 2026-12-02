@@ -189,8 +189,9 @@ write bits (`660`), and nobody else gets access. After a successful import the
 dump is removed from both endpoints, unless that endpoint sets `keep_dumps` or
 the sync runs with `keep_dump`. A failed import leaves it in place for a retry.
 
-A failed masking step (`anonymize`) is the exception: the import is done and the
-dump holds unmasked data, so it is removed anyway, unless an endpoint sets
+A failed masking step (`anonymize`) or a failed `after_dump` import is the
+exception when `anonymize` rules are set: the main import is done and the dump
+holds unmasked data, so it is removed anyway, unless an endpoint sets
 `keep_dumps`. Three things
 follow from the name and the lifetime:
 

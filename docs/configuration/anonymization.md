@@ -198,6 +198,11 @@ unmasked data. The error says so, and the plaintext dump is removed from both
 endpoints (an endpoint with `keep_dumps` keeps it). Do not use that copy: sync
 again or clear the database.
 
+A failed `after_dump` import is handled the same way: the main dump is already in
+the target, so the error says so and the plaintext dump is removed. A failed main
+import may or may not have written rows, so its error says the target "may hold
+unmasked data", and the dump stays so the import can be retried.
+
 Masking is independent of how the target's credentials were obtained. It applies
 just the same when they come from
 [framework auto-detection](/getting-started/) via `path` as when the `db` block
