@@ -194,10 +194,10 @@ final class PostgresDriverTest extends TestCase
         ]);
 
         self::assertSame([
-            "UPDATE fe_users SET email = md5(email) || '@example.invalid';",
-            'UPDATE fe_users SET password = md5(password);',
-            "UPDATE fe_users SET name = 'Redacted';",
-            'UPDATE sys_log SET details = NULL;',
+            "UPDATE \"fe_users\" SET \"email\" = md5(\"email\") || '@example.invalid';",
+            'UPDATE "fe_users" SET "password" = md5("password");',
+            "UPDATE \"fe_users\" SET \"name\" = 'Redacted';",
+            'UPDATE "sys_log" SET "details" = NULL;',
         ], $statements);
     }
 
@@ -205,8 +205,8 @@ final class PostgresDriverTest extends TestCase
     public function aSaltIsConcatenatedBeforeHashingAsAHexLiteral(): void
     {
         self::assertSame([
-            "UPDATE fe_users SET email = md5(convert_from(decode('706527705c706572', 'hex'), 'UTF8') || email) || '@example.invalid';",
-            "UPDATE fe_users SET password = md5(convert_from(decode('706527705c706572', 'hex'), 'UTF8') || password);",
+            "UPDATE \"fe_users\" SET \"email\" = md5(convert_from(decode('706527705c706572', 'hex'), 'UTF8') || \"email\") || '@example.invalid';",
+            "UPDATE \"fe_users\" SET \"password\" = md5(convert_from(decode('706527705c706572', 'hex'), 'UTF8') || \"password\");",
         ], $this->driver->anonymizeStatements([
             new AnonymizationRule('fe_users', 'email', AnonymizationStrategy::Email),
             new AnonymizationRule('fe_users', 'password', AnonymizationStrategy::Hash),
@@ -221,8 +221,8 @@ final class PostgresDriverTest extends TestCase
         ]);
 
         self::assertCount(1, $statements);
-        self::assertStringStartsWith("UPDATE fe_users SET name = (ARRAY['Alice Johnson', 'Bob Smith'", $statements[0]);
-        self::assertStringContainsString("'Tara Lewis'])[1 + (abs(('x' || substr(md5(name), 1, 16))::bit(64)::bigint) % 20)]", $statements[0]);
+        self::assertStringStartsWith("UPDATE \"fe_users\" SET \"name\" = (ARRAY['Alice Johnson', 'Bob Smith'", $statements[0]);
+        self::assertStringContainsString("'Tara Lewis'])[1 + (abs(('x' || substr(md5(\"name\"), 1, 16))::bit(64)::bigint) % 20)]", $statements[0]);
         self::assertStringEndsWith(';', $statements[0]);
     }
 
@@ -230,7 +230,7 @@ final class PostgresDriverTest extends TestCase
     public function buildsADeterministicFakePhoneNumberFromTheExistingValue(): void
     {
         self::assertSame(
-            ["UPDATE fe_users SET telephone = '+1-202-555-01' || lpad((abs(('x' || substr(md5(telephone), 1, 16))::bit(64)::bigint) % 100)::text, 2, '0');"],
+            ["UPDATE \"fe_users\" SET \"telephone\" = '+1-202-555-01' || lpad((abs(('x' || substr(md5(\"telephone\"), 1, 16))::bit(64)::bigint) % 100)::text, 2, '0');"],
             $this->driver->anonymizeStatements([
                 new AnonymizationRule('fe_users', 'telephone', AnonymizationStrategy::FakePhone),
             ]),
@@ -241,9 +241,24 @@ final class PostgresDriverTest extends TestCase
     public function escapesASingleQuoteInAStaticValue(): void
     {
         self::assertSame(
-            ["UPDATE fe_users SET name = 'O''Brien';"],
+            ["UPDATE \"fe_users\" SET \"name\" = 'O''Brien';"],
             $this->driver->anonymizeStatements([
                 new AnonymizationRule('fe_users', 'name', AnonymizationStrategy::StaticValue, "O'Brien"),
+            ]),
+        );
+    }
+
+    /**
+     * TYPO3 hands its schema to Doctrine with quoted names, so PostgreSQL keeps a
+     * column like `realName` in its exact case and an unquoted `realName` misses it.
+     */
+    #[Test]
+    public function keepsTheCaseOfMixedCaseColumnsByQuotingThem(): void
+    {
+        self::assertSame(
+            ['UPDATE "be_users" SET "realName" = \'Redacted\';'],
+            $this->driver->anonymizeStatements([
+                new AnonymizationRule('be_users', 'realName', AnonymizationStrategy::StaticValue, 'Redacted'),
             ]),
         );
     }
