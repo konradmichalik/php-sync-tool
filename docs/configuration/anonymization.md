@@ -111,12 +111,47 @@ target:
       name: {strategy: static, value: 'Redacted'}
       first_name: {strategy: static, value: 'Redacted'}
       last_name: {strategy: static, value: 'Redacted'}
-      address: 'null'
-      telephone: 'null'
+      middle_name: {strategy: static, value: ''}
+      address: {strategy: static, value: ''}
+      telephone: {strategy: static, value: ''}
+      fax: {strategy: static, value: ''}
+      zip: {strategy: static, value: ''}
+      city: {strategy: static, value: ''}
+      country: {strategy: static, value: ''}
+      company: {strategy: static, value: ''}
+      www: {strategy: static, value: ''}
+      title: {strategy: static, value: ''}
+      description: {strategy: static, value: ''}
+      mfa: 'null'
     be_users:
       email: email
       realName: {strategy: static, value: 'Redacted'}
+      description: {strategy: static, value: ''}
+      password_reset_token: {strategy: static, value: ''}
+      mfa: 'null'
 ```
+
+TYPO3 declares its text columns `NOT NULL DEFAULT ''`, so they are blanked with an
+empty string: a `null` strategy there aborts the sync under strict SQL mode. Only
+the `mfa` columns, which hold the TOTP secrets, are nullable.
+
+The preset leaves `username` and `password` alone, so a synced dev copy stays
+usable, and it leaves `fe_users.felogin_forgotHash` alone because EXT:felogin is
+optional and a rule on a missing column aborts the sync. Add it by hand when the
+extension is installed:
+
+```yaml
+target:
+  anonymize:
+    preset: typo3
+    fe_users:
+      felogin_forgotHash: {strategy: static, value: ''}
+```
+
+The columns exist in TYPO3 12.4, 13.4 and 14 (checked on the `main` branch). Tables that hold personal data of
+their own, `sys_log` and the session tables among them, are not covered by a
+column rule: leave them out of the sync with `ignore_table` or empty them with
+`truncate_tables`.
 
 A table alongside `preset` merges into it column by column: a column the
 preset already covers is overridden, a new one is added, and every other
@@ -127,7 +162,7 @@ target:
   anonymize:
     preset: typo3
     fe_users:
-      telephone: hash   # overrides the preset's `null` for this one column
+      telephone: hash   # overrides the preset's blank value for this one column
     tt_address:
       email: email      # a table the preset doesn't know about, kept as-is
 ```
