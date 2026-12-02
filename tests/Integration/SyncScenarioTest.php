@@ -385,6 +385,36 @@ final class SyncScenarioTest extends TestCase
         self::assertSame(1, (int) trim($plaintext), 'the origin address arrives unmasked');
     }
 
+    /** The preset blanks TYPO3's NOT NULL text columns with '' instead of NULL, which strict SQL mode rejects. */
+    #[Test]
+    public function theTypo3PresetMasksTheCoreUserTablesDespiteTheirNotNullColumns(): void
+    {
+        $varchars = static fn (array $columns): string => implode(', ', array_map(static fn (string $column): string => $column." VARCHAR(255) DEFAULT '' NOT NULL", $columns));
+        $totp = '{"totp":"secret"}';
+        $this->mysql('db1', 'DROP TABLE IF EXISTS fe_users, be_users;'
+            .' CREATE TABLE fe_users (uid INT PRIMARY KEY, '.$varchars(['username', 'password', 'name', 'first_name', 'middle_name', 'last_name', 'address', 'telephone', 'fax', 'email', 'title', 'zip', 'city', 'country', 'www', 'company', 'description']).', mfa MEDIUMBLOB);'
+            .' CREATE TABLE be_users (uid INT PRIMARY KEY, '.$varchars(['username', 'password', 'email', 'realName', 'description', 'password_reset_token']).', mfa MEDIUMBLOB);'
+            ." INSERT INTO fe_users VALUES (1, 'alice', 'pwhash', 'Alice Example', 'Alice', 'M', 'Example', 'Main St 1', '555', '556', 'alice@example.com', 'Dr', '12345', 'Berlin', 'DE', 'example.com', 'ACME', 'note', '{$totp}');"
+            ." INSERT INTO be_users VALUES (1, 'admin', 'pwhash', 'admin@example.com', 'Ada Admin', 'note', 'token', '{$totp}');");
+
+        try {
+            $result = $this->runSyncTool('www2', 'anonymize-typo3-preset.yaml');
+            self::assertTrue($result->isSuccessful(), $result->getOutput().$result->getErrorOutput());
+
+            $fe = $this->mysqlRow('db2', 'SELECT username, password, name, first_name, middle_name, last_name, address, telephone, fax, title, zip, city, country, www, company, description, ISNULL(mfa) FROM fe_users');
+            self::assertSame(['alice', 'pwhash', 'Redacted', 'Redacted', '', 'Redacted', '', '', '', '', '', '', '', '', '', '', '1'], $fe, 'logins stay, personal columns are blanked, the TOTP secret is gone');
+
+            $feMail = $this->mysqlRow('db2', 'SELECT email FROM fe_users');
+            self::assertMatchesRegularExpression('#^[0-9a-f]{32}@example\.invalid$#', $feMail[0]);
+
+            $be = $this->mysqlRow('db2', 'SELECT username, password, realName, description, password_reset_token, ISNULL(mfa) FROM be_users');
+            self::assertSame(['admin', 'pwhash', 'Redacted', '', '', '1'], $be);
+        } finally {
+            $this->mysql('db1', 'DROP TABLE IF EXISTS fe_users, be_users;');
+            $this->mysql('db2', 'DROP TABLE IF EXISTS fe_users, be_users;');
+        }
+    }
+
     /**
      * The import is done when masking fails, so the target holds plaintext. The
      * error has to say so, and the plaintext dump must not stay on either endpoint.

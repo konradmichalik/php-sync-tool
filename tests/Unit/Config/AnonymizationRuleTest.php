@@ -115,6 +115,39 @@ final class AnonymizationRuleTest extends TestCase
     }
 
     #[Test]
+    public function theTypo3PresetCoversThePersonalColumnsOfBothUserTables(): void
+    {
+        $rules = AnonymizationRule::fromConfig(['preset' => 'typo3']);
+
+        $targets = array_map(static fn (AnonymizationRule $rule): string => $rule->table.'.'.$rule->column, $rules);
+        $expected = [
+            'fe_users.email', 'fe_users.name', 'fe_users.first_name', 'fe_users.middle_name', 'fe_users.last_name',
+            'fe_users.address', 'fe_users.telephone', 'fe_users.fax', 'fe_users.zip', 'fe_users.city',
+            'fe_users.country', 'fe_users.company', 'fe_users.www', 'fe_users.title', 'fe_users.description',
+            'fe_users.mfa',
+            'be_users.email', 'be_users.realName', 'be_users.description', 'be_users.mfa', 'be_users.password_reset_token',
+        ];
+
+        self::assertEqualsCanonicalizing($expected, $targets);
+    }
+
+    /** TYPO3's text columns are `NOT NULL`, so a NULL fails under strict SQL mode. Only `mfa` is nullable. */
+    #[Test]
+    public function theTypo3PresetNullsOnlyTheNullableMfaColumns(): void
+    {
+        $rules = AnonymizationRule::fromConfig(['preset' => 'typo3']);
+
+        $nulled = array_map(
+            static fn (AnonymizationRule $rule): string => $rule->table.'.'.$rule->column,
+            array_values(array_filter($rules, static fn (AnonymizationRule $rule): bool => AnonymizationStrategy::Nullify === $rule->strategy)),
+        );
+
+        self::assertEqualsCanonicalizing(['fe_users.mfa', 'be_users.mfa'], $nulled);
+        self::assertSame('', self::ruleFor($rules, 'fe_users', 'address')?->value, 'a blank string, not NULL');
+        self::assertSame('', self::ruleFor($rules, 'be_users', 'password_reset_token')?->value);
+    }
+
+    #[Test]
     public function explicitColumnsOverrideAMatchingPresetColumn(): void
     {
         $rules = AnonymizationRule::fromConfig([
@@ -132,10 +165,10 @@ final class AnonymizationRuleTest extends TestCase
     {
         $rules = AnonymizationRule::fromConfig([
             'preset' => 'typo3',
-            'fe_users' => ['telephone' => 'null'],
+            'fe_users' => ['felogin_forgotHash' => 'null'],
         ]);
 
-        self::assertNotNull(self::ruleFor($rules, 'fe_users', 'telephone'));
+        self::assertNotNull(self::ruleFor($rules, 'fe_users', 'felogin_forgotHash'), 'the explicit column is added');
         self::assertNotNull(self::ruleFor($rules, 'fe_users', 'email'), 'the preset column survives alongside the added one');
     }
 
