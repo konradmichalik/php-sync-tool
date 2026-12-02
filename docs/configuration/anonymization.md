@@ -281,3 +281,10 @@ Neither `post_sql` nor the `scripts` lifecycle hooks run around it.
 The same rules work unchanged. The tool emits the dialect of the configured
 database system, so `hash` becomes `md5(col)` and `email` becomes
 `md5(col) || '@example.invalid'`. See [PostgreSQL](/configuration/postgresql).
+
+Table and column names are double-quoted, so PostgreSQL matches them by their exact
+case: write `realName`, not `realname`, for a column created as `"realName"` (the
+way TYPO3 creates it), and the reverse for a column created unquoted, which
+PostgreSQL stores in lowercase. A name written in the wrong case fails the
+statement and aborts the sync. A schema-qualified table such as `public.fe_users`
+works on PostgreSQL only, MySQL reads it as one table name.

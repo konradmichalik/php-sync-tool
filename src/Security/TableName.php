@@ -15,6 +15,9 @@ namespace KonradMichalik\SyncTool\Security;
 
 use KonradMichalik\SyncTool\Exception\ValidationException;
 
+use function array_map;
+use function explode;
+use function implode;
 use function sprintf;
 
 /**
@@ -53,5 +56,17 @@ final class TableName
     public static function sanitize(string $table): string
     {
         return '`'.self::validate($table).'`';
+    }
+
+    /**
+     * The same validation, double-quoted for PostgreSQL. Each dot-separated part is
+     * quoted on its own, so a schema-qualified name stays two identifiers. The
+     * allowlist rules out a `"` inside a name, so nothing needs escaping.
+     *
+     * @throws ValidationException if the name is empty or contains invalid characters
+     */
+    public static function sanitizePostgres(string $table): string
+    {
+        return implode('.', array_map(static fn (string $part): string => '"'.$part.'"', explode('.', self::validate($table))));
     }
 }

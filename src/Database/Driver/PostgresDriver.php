@@ -164,8 +164,8 @@ final readonly class PostgresDriver implements DatabaseDriver
         $statements = [];
 
         foreach ($rules as $rule) {
-            $table = TableName::validate($rule->table);
-            $column = TableName::validate($rule->column);
+            $table = TableName::sanitizePostgres($rule->table);
+            $column = TableName::sanitizePostgres($rule->column);
 
             $statements[] = sprintf('UPDATE %s SET %s = %s;', $table, $column, match ($rule->strategy) {
                 AnonymizationStrategy::Nullify => 'NULL',

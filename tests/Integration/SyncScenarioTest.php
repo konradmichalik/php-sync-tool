@@ -266,13 +266,31 @@ final class SyncScenarioTest extends TestCase
     #[Test]
     public function postgresReceiverSyncCopiesAllRowsFromOriginToTarget(): void
     {
-        $this->compose(['exec', '-T', 'pgdb2', 'psql', '-U', 'db', '-d', 'db', '-c', 'TRUNCATE TABLE person;']);
+        $this->postgres('pgdb2', 'TRUNCATE TABLE person;');
         self::assertSame(0, $this->postgresRowCount('pgdb2', 'person'), 'target starts empty');
 
         $result = $this->runSyncTool('www2', 'postgres.yaml');
 
         self::assertTrue($result->isSuccessful(), $result->getOutput().$result->getErrorOutput());
         self::assertSame(3, $this->postgresRowCount('pgdb2', 'person'));
+    }
+
+    /** PostgreSQL keeps a quoted `"realName"` in its exact case, so the masking has to quote its identifiers. */
+    #[Test]
+    public function postgresMaskingReachesAMixedCaseColumn(): void
+    {
+        $this->postgres('pgdb1', 'DROP TABLE IF EXISTS pq_users; CREATE TABLE pq_users (uid int, "realName" varchar(80) NOT NULL DEFAULT \'\', email varchar(255)); INSERT INTO pq_users VALUES (1, \'Ada Admin\', \'ada@example.com\');');
+
+        try {
+            $result = $this->runSyncTool('www2', 'postgres-anonymize.yaml');
+            self::assertTrue($result->isSuccessful(), $result->getOutput().$result->getErrorOutput());
+
+            $row = trim($this->postgres('pgdb2', 'SELECT "realName", email FROM pq_users', ['-t', '-A', '-F', '|']));
+            self::assertMatchesRegularExpression('#^Redacted\|[0-9a-f]{32}@example\.invalid$#', $row, 'both columns are masked, the mixed-case one included');
+        } finally {
+            $this->postgres('pgdb1', 'DROP TABLE IF EXISTS pq_users');
+            $this->postgres('pgdb2', 'DROP TABLE IF EXISTS pq_users');
+        }
     }
 
     /**
@@ -325,7 +343,7 @@ final class SyncScenarioTest extends TestCase
     #[Test]
     public function autoDetectionReadsThePostgresDriverFromTheFrameworkConfig(): void
     {
-        $this->compose(['exec', '-T', 'pgdb2', 'psql', '-U', 'db', '-d', 'db', '-c', 'TRUNCATE TABLE person;']);
+        $this->postgres('pgdb2', 'TRUNCATE TABLE person;');
         self::assertSame(0, $this->postgresRowCount('pgdb2', 'person'), 'target starts empty');
 
         $result = $this->runSyncTool('www2', 'framework-typo3-postgres.yaml', ['-vv']);
@@ -548,14 +566,17 @@ final class SyncScenarioTest extends TestCase
         return array_map(trim(...), explode("\t", trim($output)));
     }
 
+    /**
+     * @param list<string> $options
+     */
+    private function postgres(string $dbService, string $sql, array $options = []): string
+    {
+        return $this->compose(['exec', '-T', $dbService, 'psql', '-U', 'db', '-d', 'db', '-v', 'ON_ERROR_STOP=1', ...$options, '-c', $sql])->getOutput();
+    }
+
     private function postgresRowCount(string $dbService, string $table): int
     {
-        $output = $this->compose([
-            'exec', '-T', $dbService,
-            'psql', '-U', 'db', '-d', 'db', '-t', '-A', '-c', sprintf('SELECT COUNT(*) FROM %s;', $table),
-        ])->getOutput();
-
-        return (int) trim($output);
+        return (int) trim($this->postgres($dbService, sprintf('SELECT COUNT(*) FROM %s;', $table), ['-t', '-A']));
     }
 
     private function tableCount(string $dbService, string $table): int
