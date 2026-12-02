@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\SyncTool\Tests\Unit\Config;
 
 use KonradMichalik\SyncTool\Config\{AnonymizationRule, ClientConfig, DatabaseConfig, FileTransferConfig, JumpHostConfig, SyncConfig};
-use KonradMichalik\SyncTool\Enum\{AnonymizationStrategy, DatabaseSystem, HostKeyCheckingMode};
+use KonradMichalik\SyncTool\Enum\{AnonymizationStrategy, DatabaseSystem, HostKeyCheckingMode, PiiCheckMode};
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -234,6 +234,8 @@ final class WitherCompletenessTest extends TestCase
                 new AnonymizationRule('fe_users', 'email', AnonymizationStrategy::Email),
             ],
             anonymizeSalt: 'pepper',
+            piiCheck: PiiCheckMode::Strict,
+            piiIgnore: ['sys_template.*'],
         );
     }
 

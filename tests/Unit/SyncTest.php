@@ -15,6 +15,7 @@ namespace KonradMichalik\SyncTool\Tests\Unit;
 
 use KonradMichalik\SyncTool\Backup\DumpFileNamer;
 use KonradMichalik\SyncTool\Config\SyncConfig;
+use KonradMichalik\SyncTool\Enum\LogChannel;
 use KonradMichalik\SyncTool\Exception\{InterruptedException, SyncException};
 use KonradMichalik\SyncTool\Mode\SyncPlan;
 use KonradMichalik\SyncTool\Output\Progress\NullSyncProgress;
@@ -54,8 +55,12 @@ final class SyncTest extends TestCase
      * against a dump mysqldump would have written.
      */
     private const POSTGRES_TRAILER = ['tail -n 5' => "--\n-- PostgreSQL database dump complete\n--"];
+    /** What the origin returns for the text-column listing: one personal-looking column. */
+    private const PII_COLUMNS = ['information_schema.COLUMNS' => "TABLE_NAME\tCOLUMN_NAME\ntt_address\temail\n"];
     /** @var list<string> */
     private array $logs = [];
+    /** @var list<string> */
+    private array $warnings = [];
 
     #[Test]
     public function syncLocalCreatesTransfersAndImports(): void
@@ -250,6 +255,142 @@ final class SyncTest extends TestCase
 
         self::assertTrue($recorder->ran('mysqldump'));
         self::assertFalse($recorder->ran('| mysql'), 'keepDump leaves the target untouched');
+    }
+
+    #[Test]
+    public function warnsAboutAPersonalLookingColumnWithoutARuleAndStillDumps(): void
+    {
+        $recorder = $this->runSync($this->maskedConfig(), Plans::syncLocal(), self::PII_COLUMNS);
+
+        self::assertCount(1, $this->warnings);
+        self::assertStringContainsString('tt_address.email', $this->warnings[0]);
+        self::assertTrue($recorder->ran('--single-transaction'), 'warn never blocks the sync');
+    }
+
+    #[Test]
+    public function checksTheOriginBeforeTheDumpIsWritten(): void
+    {
+        $recorder = $this->runSync($this->maskedConfig(), Plans::syncLocal(), self::PII_COLUMNS);
+
+        self::assertLessThan($this->indexOfCommand($recorder, '--single-transaction'), $this->indexOfCommand($recorder, 'information_schema.COLUMNS'));
+    }
+
+    #[Test]
+    public function aStrictCheckAbortsBeforeAnyDataLeavesTheOrigin(): void
+    {
+        $recorder = new RecordingCommandRunner(self::PII_COLUMNS + self::DEFAULT_RESPONSES);
+
+        try {
+            $this->syncWith($recorder)->run($this->maskedConfig(['pii_check' => 'strict']), Plans::syncLocal());
+            self::fail('Expected the strict check to abort the sync.');
+        } catch (SyncException $exception) {
+            self::assertStringContainsString('tt_address.email', $exception->getMessage());
+            self::assertFalse($recorder->ran('--single-transaction'), 'nothing is dumped');
+        }
+    }
+
+    #[Test]
+    public function saysNothingWhenARuleCoversTheColumn(): void
+    {
+        $config = $this->maskedConfig(['anonymize' => ['tt_address' => ['email' => 'email']]]);
+
+        $this->runSync($config, Plans::syncLocal(), self::PII_COLUMNS);
+
+        self::assertSame([], $this->warnings);
+    }
+
+    #[Test]
+    public function skipsTablesTheDumpLeavesOut(): void
+    {
+        $config = $this->localConfig([
+            'ignore_table' => ['tt_address'],
+            'target' => ['path' => '/t', 'db' => ['name' => 'app', 'user' => 'u', 'password' => 'p'], 'anonymize' => ['fe_users' => ['email' => 'email']]],
+        ]);
+
+        $this->runSync($config, Plans::syncLocal(), self::PII_COLUMNS);
+
+        self::assertSame([], $this->warnings);
+    }
+
+    #[Test]
+    public function honoursThePiiIgnoreList(): void
+    {
+        $this->runSync($this->maskedConfig(['pii_ignore' => ['tt_address.*']]), Plans::syncLocal(), self::PII_COLUMNS);
+
+        self::assertSame([], $this->warnings);
+    }
+
+    #[Test]
+    public function doesNotAskTheOriginWhenTheCheckIsOff(): void
+    {
+        $recorder = $this->runSync($this->maskedConfig(['pii_check' => 'off']), Plans::syncLocal(), self::PII_COLUMNS);
+
+        self::assertFalse($recorder->ran('information_schema.COLUMNS'));
+    }
+
+    #[Test]
+    public function doesNotAskTheOriginWithoutAnyAnonymizeRule(): void
+    {
+        $recorder = $this->runSync($this->localConfig(), Plans::syncLocal(), self::PII_COLUMNS);
+
+        self::assertFalse($recorder->ran('information_schema.COLUMNS'), 'no masking configured, so nothing to compare against');
+    }
+
+    #[Test]
+    public function aDumpOnlyRunNeverMasksSoItDoesNotCheck(): void
+    {
+        $recorder = $this->runSync($this->maskedConfig(), Plans::dumpLocal(), self::PII_COLUMNS);
+
+        self::assertFalse($recorder->ran('information_schema.COLUMNS'));
+    }
+
+    #[Test]
+    public function aCheckThatCannotRunOnlyWarnsInWarnMode(): void
+    {
+        $recorder = new RecordingCommandRunner(self::DEFAULT_RESPONSES, throwOn: 'information_schema.COLUMNS');
+
+        $this->syncWith($recorder)->run($this->maskedConfig(), Plans::syncLocal());
+
+        self::assertCount(1, $this->warnings);
+        self::assertStringContainsString('could not be checked', $this->warnings[0]);
+        self::assertTrue($recorder->ran('--single-transaction'));
+    }
+
+    #[Test]
+    public function aCheckThatCannotRunAbortsInStrictModeAndSaysWhichStepFailed(): void
+    {
+        $recorder = new RecordingCommandRunner(self::DEFAULT_RESPONSES, throwOn: 'information_schema.COLUMNS');
+
+        try {
+            $this->syncWith($recorder)->run($this->maskedConfig(['pii_check' => 'strict']), Plans::syncLocal());
+            self::fail('Expected the strict check to abort when it cannot run.');
+        } catch (SyncException $exception) {
+            self::assertStringContainsString('personal columns (pii_check: strict)', $exception->getMessage());
+            self::assertFalse($recorder->ran('--single-transaction'));
+        }
+    }
+
+    #[Test]
+    public function outputTheCheckCannotReadIsNotTakenForACleanSchema(): void
+    {
+        $recorder = $this->runSync($this->maskedConfig(), Plans::syncLocal(), ['information_schema.COLUMNS' => 'unexpected client banner']);
+
+        self::assertCount(1, $this->warnings);
+        self::assertStringContainsString('could not be checked', $this->warnings[0]);
+        self::assertTrue($recorder->ran('--single-transaction'));
+    }
+
+    #[Test]
+    public function aStrictCheckAbortsOnOutputItCannotRead(): void
+    {
+        $recorder = new RecordingCommandRunner(['information_schema.COLUMNS' => 'unexpected client banner'] + self::DEFAULT_RESPONSES);
+
+        try {
+            $this->syncWith($recorder)->run($this->maskedConfig(['pii_check' => 'strict']), Plans::syncLocal());
+            self::fail('Expected the strict check to abort on unreadable output.');
+        } catch (SyncException) {
+            self::assertFalse($recorder->ran('--single-transaction'));
+        }
     }
 
     #[Test]
@@ -1028,13 +1169,18 @@ final class SyncTest extends TestCase
     {
         $factory = new FakeRunnerFactory($recorder);
         $this->logs = [];
+        $this->warnings = [];
 
         return new Sync(
             runners: $factory,
             transferResolver: new TransferStrategyResolver($factory),
             fileSync: new FileSync(new TransferStrategyResolver($factory)),
-            log: function (string $message): void {
+            log: function (string $message, LogChannel $channel = LogChannel::Step): void {
                 $this->logs[] = $message;
+
+                if (LogChannel::Warning === $channel) {
+                    $this->warnings[] = $message;
+                }
             },
             progress: $progress ?? new NullSyncProgress(),
         );

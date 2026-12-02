@@ -135,6 +135,30 @@ final readonly class PostgresDriver implements DatabaseDriver
         );
     }
 
+    public function listTextColumnsSql(): string
+    {
+        return 'SELECT c.table_name, c.column_name FROM information_schema.columns c'
+            .' JOIN information_schema.tables t ON t.table_schema = c.table_schema AND t.table_name = c.table_name'
+            ." WHERE c.table_schema = 'public' AND t.table_type = 'BASE TABLE'"
+            ." AND c.data_type IN ('character varying', 'character', 'text');";
+    }
+
+    public function parseColumnList(string $output): array
+    {
+        // `psql -t -A` prints `table|column`, one pair per line, no header.
+        $columns = [];
+
+        foreach (Pure::outputLines($output) as $line) {
+            $parts = explode('|', $line);
+
+            if (2 === count($parts)) {
+                $columns[] = [$parts[0], $parts[1]];
+            }
+        }
+
+        return $columns;
+    }
+
     public function parseTableList(string $output): array
     {
         // `psql -t -A` prints one bare value per line, no header.

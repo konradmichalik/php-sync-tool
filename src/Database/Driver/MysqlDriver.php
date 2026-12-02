@@ -113,6 +113,30 @@ final readonly class MysqlDriver implements DatabaseDriver
         return $this->commands->showTablesMatchingSql($dbName, $patterns);
     }
 
+    public function listTextColumnsSql(): string
+    {
+        return 'SELECT c.TABLE_NAME, c.COLUMN_NAME FROM information_schema.COLUMNS c'
+            .' JOIN information_schema.TABLES t ON t.TABLE_SCHEMA = c.TABLE_SCHEMA AND t.TABLE_NAME = c.TABLE_NAME'
+            ." WHERE c.TABLE_SCHEMA = DATABASE() AND t.TABLE_TYPE = 'BASE TABLE'"
+            ." AND c.DATA_TYPE IN ('char', 'varchar', 'tinytext', 'text', 'mediumtext', 'longtext');";
+    }
+
+    public function parseColumnList(string $output): array
+    {
+        // `mysql -e` prints a tab-separated header row before the first result row.
+        $columns = [];
+
+        foreach (array_slice(Pure::outputLines($output), 1) as $line) {
+            $parts = explode("\t", $line);
+
+            if (2 === count($parts)) {
+                $columns[] = [$parts[0], $parts[1]];
+            }
+        }
+
+        return $columns;
+    }
+
     public function parseTableList(string $output): array
     {
         // `mysql -e` prints a header row for every result set.

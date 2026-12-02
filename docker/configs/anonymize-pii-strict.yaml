@@ -1,0 +1,38 @@
+# pii_check: strict. The sync stops before the dump when a personal-looking column
+# has no rule (the integration test adds one, `pii_probe.sender_mail`).
+#
+# Run: docker compose exec www2 php /app/bin/sync-tool \
+#        -f /app/docker/configs/anonymize-pii-strict.yaml -y
+use_sshpass: true
+ssh_strict_host_key_checking: false
+
+origin:
+  host: www1
+  user: root
+  password: root
+  port: 22
+  dump_dir: /tmp/
+  db:
+    name: db
+    host: db1
+    user: db
+    password: db
+    port: 3306
+
+target:
+  dump_dir: /tmp/
+  pii_check: strict
+  db:
+    name: db
+    host: db2
+    user: db
+    password: db
+    port: 3306
+  anonymize:
+    account:
+      email: email
+      password: hash
+      display_name:
+        strategy: static
+        value: Redacted
+      notes: 'null'

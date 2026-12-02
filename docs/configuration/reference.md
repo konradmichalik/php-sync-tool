@@ -69,6 +69,8 @@ Both `origin` and `target` accept the same structure:
 | `db` | object | Manual database credentials (see [Database Object](#database-object)). |
 | `jump_host` | object | SSH jump host (see [Jump Host Object](#jump-host-object)). |
 | `anonymize` | object | Masking rules per table and column, target only (see [Data Anonymization](/configuration/anonymization)). |
+| `pii_check` | string | What to do about a text column that looks personal and has no `anonymize` rule: `off`, `warn` (default) or `strict`, target only (see [Unmasked personal columns](/configuration/anonymization#unmasked-personal-columns)). |
+| `pii_ignore` | array | Columns the check leaves alone, as `table.column` patterns where `*` matches anything, target only. |
 | `anonymize_salt` | string | Salt concatenated before hashing in the `hash` and `email` strategies, target only (see [Data Anonymization](/configuration/anonymization#pseudonymization-and-the-salt)). |
 
 ### Database Object

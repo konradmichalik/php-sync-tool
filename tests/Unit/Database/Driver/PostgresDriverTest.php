@@ -264,6 +264,33 @@ final class PostgresDriverTest extends TestCase
     }
 
     #[Test]
+    public function listsTheTextColumnsOfThePublicSchemaFromTheSchemaOnly(): void
+    {
+        $sql = $this->driver->listTextColumnsSql();
+
+        self::assertStringContainsString('FROM information_schema.columns', $sql);
+        self::assertStringContainsString("table_schema = 'public'", $sql);
+        self::assertStringContainsString("'BASE TABLE'", $sql);
+        self::assertStringContainsString("'character varying'", $sql);
+        self::assertStringContainsString("'text'", $sql);
+    }
+
+    #[Test]
+    public function readsTableAndColumnFromThePipeSeparatedClientOutput(): void
+    {
+        self::assertSame(
+            [['tt_address', 'email'], ['fe_users', 'realName']],
+            $this->driver->parseColumnList("tt_address|email\nfe_users|realName\n"),
+        );
+    }
+
+    #[Test]
+    public function skipsLinesWithoutASeparator(): void
+    {
+        self::assertSame([['a', 'b']], $this->driver->parseColumnList("a|b\nnoise\n"));
+    }
+
+    #[Test]
     public function hasNothingToRunWithoutRules(): void
     {
         self::assertSame([], $this->driver->anonymizeStatements([]));

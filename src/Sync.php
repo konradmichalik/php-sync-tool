@@ -17,8 +17,8 @@ use Closure;
 use KonradMichalik\SyncTool\Backup\{DumpFileNamer, DumpManager};
 use KonradMichalik\SyncTool\Config\{ClientConfig, DatabaseConfig, SyncConfig};
 use KonradMichalik\SyncTool\Database\Driver\{DatabaseDriver, DriverFactory};
-use KonradMichalik\SyncTool\Database\{DumpRequest, RemoteFileWriter, ServerProbe, TableStatements};
-use KonradMichalik\SyncTool\Enum\{Framework, LifecyclePhase, LogChannel};
+use KonradMichalik\SyncTool\Database\{DumpRequest, PiiColumnDetector, RemoteFileWriter, ServerProbe, TableStatements};
+use KonradMichalik\SyncTool\Enum\{Framework, LifecyclePhase, LogChannel, PiiCheckMode};
 use KonradMichalik\SyncTool\Exception\{InterruptedException, SyncException};
 use KonradMichalik\SyncTool\Lifecycle\ScriptRunner;
 use KonradMichalik\SyncTool\Mode\SyncPlan;
@@ -65,6 +65,7 @@ final readonly class Sync
         private CredentialResolver $credentialResolver = new CredentialResolver(),
         ?Closure $log = null,
         private SyncProgress $progress = new NullSyncProgress(),
+        private PiiColumnDetector $piiColumns = new PiiColumnDetector(),
     ) {
         $this->log = $log ?? static function (string $message, LogChannel $channel = LogChannel::Step): void {};
     }
@@ -81,7 +82,7 @@ final readonly class Sync
                 $dumpName = $this->namer->generate($config);
 
                 if (!$plan->isImport()) {
-                    $this->createOriginDump($config, $dumpName);
+                    $this->createOriginDump($config, $plan, $dumpName);
                 }
 
                 if (!$plan->isDump()) {
@@ -189,7 +190,7 @@ final readonly class Sync
         return null !== $config->type && '' !== $config->type && Framework::Typo3 === Framework::fromString($config->type);
     }
 
-    private function createOriginDump(SyncConfig $config, string $dumpName): void
+    private function createOriginDump(SyncConfig $config, SyncPlan $plan, string $dumpName): void
     {
         $client = $config->origin;
         $runner = $this->runners->forClient($client, $config->sshAgent, $config->forcePassword, $config->hostKeyChecking);
@@ -199,12 +200,19 @@ final readonly class Sync
         $credentialsPath = $this->prepareCredentials($client, $runner, $driver);
 
         try {
+            $ignoreTables = $this->resolveIgnoreTables($config, $runner, $driver, $credentialsPath);
+            $exportTables = $this->tables->exportTables($config->tables);
+
+            if (!$plan->isDump()) {
+                $this->checkPersonalColumns($config, $exportTables, $ignoreTables, $runner, $driver, $credentialsPath);
+            }
+
             $command = $driver->dumpCommand(new DumpRequest(
                 db: $client->db,
                 credentialsPath: $credentialsPath,
                 dumpFilePath: $this->dumpDir($client).$dumpName,
-                exportTables: $this->tables->exportTables($config->tables),
-                ignoreTables: $this->resolveIgnoreTables($config, $runner, $driver, $credentialsPath),
+                exportTables: $exportTables,
+                ignoreTables: $ignoreTables,
                 where: $config->where,
                 additionalOptions: $config->additionalDumpOptions,
                 serverVersion: $this->reportServerVersion($driver, $client->db, $credentialsPath, $runner),
@@ -221,6 +229,58 @@ final readonly class Sync
         } finally {
             $this->cleanupCredentials($client, $runner, $credentialsPath);
         }
+    }
+
+    /**
+     * Compares the origin's text columns with the masking rules, by name and before
+     * any data leaves the origin, so `strict` stops a sync with nothing transferred.
+     * Only the schema is read. Skipped without rules: nothing is masked then, and
+     * the missing rules are not a mistake.
+     *
+     * @param list<string> $exportTables
+     * @param list<string> $ignoreTables
+     */
+    private function checkPersonalColumns(SyncConfig $config, array $exportTables, array $ignoreTables, CommandRunner $runner, DatabaseDriver $driver, string $credentialsPath): void
+    {
+        $target = $config->target;
+
+        if ([] === $target->anonymize || PiiCheckMode::Off === $target->piiCheck) {
+            return;
+        }
+
+        $strict = PiiCheckMode::Strict === $target->piiCheck;
+
+        try {
+            $output = $runner->run($driver->execCommand($config->origin->db, $credentialsPath, $driver->listTextColumnsSql()));
+            $columns = $driver->parseColumnList($output);
+
+            // An empty result for non-empty output means the listing was not understood, not that the schema is clean.
+            if ([] === $columns && '' !== trim($output)) {
+                throw new SyncException('the column listing was not understood: '.trim($output));
+            }
+        } catch (SyncException $exception) {
+            if ($strict) {
+                throw new SyncException('The origin could not be checked for personal columns (pii_check: strict): '.$exception->getMessage(), previous: $exception);
+            }
+
+            ($this->log)('The origin could not be checked for personal columns: '.$exception->getMessage(), LogChannel::Warning);
+
+            return;
+        }
+
+        $findings = $this->piiColumns->find($columns, $target->anonymize, $target->piiIgnore, $ignoreTables, $exportTables);
+
+        if ([] === $findings) {
+            return;
+        }
+
+        $report = $this->piiColumns->report($findings);
+
+        if ($strict) {
+            throw new SyncException($report."\nNothing was dumped (pii_check: strict).");
+        }
+
+        ($this->log)($report, LogChannel::Warning);
     }
 
     /**
