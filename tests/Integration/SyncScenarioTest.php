@@ -459,6 +459,22 @@ final class SyncScenarioTest extends TestCase
         }
     }
 
+    /** A failing second rule must not leave the first one committed: the masking is all or nothing. */
+    #[Test]
+    public function aFailingMaskingRuleLeavesNoColumnHalfMasked(): void
+    {
+        $result = $this->runSyncTool('www2', 'anonymize-failing-late.yaml');
+
+        self::assertFalse($result->isSuccessful(), 'the sync aborts');
+        self::assertStringContainsString('The target now holds unmasked data', $result->getOutput().$result->getErrorOutput(), 'it died in the masking step');
+
+        $masked = $this->compose(['exec', '-T', 'db2', 'mariadb', '-udb', '-pdb', 'db', '-N', '-e', "SELECT COUNT(*) FROM account WHERE email LIKE '%@example.invalid'"])->getOutput();
+        $plaintext = $this->compose(['exec', '-T', 'db2', 'mariadb', '-udb', '-pdb', 'db', '-N', '-e', "SELECT COUNT(*) FROM account WHERE email = 'alice@example.com'"])->getOutput();
+
+        self::assertSame(0, (int) trim($masked), 'the valid first rule was rolled back');
+        self::assertSame(1, (int) trim($plaintext), 'the copy is entirely unmasked, not half and half');
+    }
+
     /**
      * The config's origin is the remote www1, which the command must never need:
      * only the local db2 is masked in place, with no dump, transfer or import.
