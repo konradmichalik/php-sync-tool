@@ -1,0 +1,33 @@
+# Failed-masking scenario: the first rule names a column that does not exist, so
+# the masking statement aborts after the import and the target stays unmasked.
+#
+# Run: docker compose exec www2 php /app/bin/sync-tool \
+#        -f /app/docker/configs/anonymize-failing.yaml -y
+use_sshpass: true
+ssh_strict_host_key_checking: false
+
+origin:
+  host: www1
+  user: root
+  password: root
+  port: 22
+  dump_dir: /tmp/
+  db:
+    name: db
+    host: db1
+    user: db
+    password: db
+    port: 3306
+
+target:
+  dump_dir: /tmp/
+  db:
+    name: db
+    host: db2
+    user: db
+    password: db
+    port: 3306
+  anonymize:
+    account:
+      no_such_column: 'null'
+      email: email
