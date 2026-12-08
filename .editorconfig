@@ -31,4 +31,7 @@ indent_style = tab
 
 # Markdown
 [*.md]
-trim_trailing_whitespace = false
+indent_style = unset
+indent_size = unset
+trim_trailing_whitespace = unset
+insert_final_newline = unset
