@@ -1,0 +1,20 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: 0.1.1
+_src_path: git@github.com:konradmichalik/php-package-template.git
+author_email: km@move-elevator.de
+author_name: Konrad Michalik
+cgl: true
+composer_name: konradmichalik/php-sync-tool
+copyright_year: 2026
+description: Synchronize databases and files between local and remote systems over
+    SSH/rsync/SFTP with framework credential auto-detection (TYPO3, Symfony, Drupal,
+    WordPress, Laravel).
+license: GPL-3.0-or-later
+maintainer: konradmichalik
+own_tests: true
+package_name: php-sync-tool
+php_max: '8.6'
+php_min: '8.2'
+php_namespace: KonradMichalik\SyncTool
+rector: true
+vendor: konradmichalik
