@@ -1,9 +1,10 @@
+[Docs](../README.md) › [Usage](../usage.md) › WordPress
+
 # WordPress
 
-php-sync-tool can automatically detect database credentials from
-[WordPress](https://wordpress.org) applications (>= v5.0).
+php-sync-tool can automatically detect database credentials from [WordPress](https://wordpress.org) applications (>= v5.0).
 
-## Configuration File
+## Where the credentials come from
 
 The tool parses `wp-config.php`, reading the standard database constants:
 
@@ -54,8 +55,3 @@ target:
 ignore_table:
   - wp_sessions
 ```
-
-## Next Steps
-
-- [Configuration Reference](../configuration/config-file.md) — all configuration options
-- [Sync Modes](../reference/sync-modes.md) — different synchronization modes

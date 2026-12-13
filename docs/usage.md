@@ -1,45 +1,54 @@
-# Quick Start
+# Usage
 
-## The short way
+How to run a sync with php-sync-tool: by environment name, with command line arguments, with a configuration file or with named hosts. Framework pages show how credentials are read from each supported application.
 
-Set the project up once, then sync by name:
+| Page | What's inside |
+|------|---------------|
+| [TYPO3](usage/typo3.md) | `LocalConfiguration.php`, `settings.php` or `.env`, per TYPO3 version |
+| [Symfony](usage/symfony.md) | `DATABASE_URL` in `.env`, or `parameters.yml` for old versions |
+| [Drupal](usage/drupal.md) | `settings.php`, with Drush as fallback |
+| [WordPress](usage/wordpress.md) | `wp-config.php` |
+| [Laravel](usage/laravel.md) | `.env` |
 
-```bash
-bin/sync-tool init          # asks a few questions, writes .sync-tool/
-bin/sync-tool pull prod     # pulls that environment's database into this project
-```
+## Set up a project and sync by name
 
-`init` detects the framework from the files in the working directory, proposes
-the credential file it found, and asks for the first environment. It writes two
-files:
+1. Run `init` in the project. It detects the framework from the files in the working directory, proposes the credential file it found and asks for the first environment:
+
+   ```bash
+   bin/sync-tool init
+   ```
+
+1. Check the two files it wrote:
+
+   ```text
+   .sync-tool/
+   ├── defaults.yaml   # framework plus the `local` block describing this machine
+   └── prod.yaml       # the "prod" environment
+   ```
+
+1. Pull that environment's database into this project, or push this project's database to it:
+
+   ```bash
+   bin/sync-tool pull prod
+   bin/sync-tool push prod
+   ```
+
+Called with no arguments on a terminal, `bin/sync-tool` offers every sync it can find:
 
 ```text
-.sync-tool/
-├── defaults.yaml   # framework plus the `local` block describing this machine
-└── prod.yaml       # the "prod" environment
+ How should this be synchronized?:
+  [0] pull from production
+  [1] push to production
+  [2] pull from staging
+  [3] push to staging
+ >
 ```
 
-From then on `pull <name>` and `push <name>` need nothing else, and calling
-`bin/sync-tool` with no arguments offers every sync it can find:
+The picker only appears on a terminal. In a pipeline or with `--no-interaction`, the tool reports that configuration is missing, so CI uses the explicit forms below. All commands are in [Console commands](reference/commands.md).
 
-```text
-How should this be synchronized?
-  [0] pull from prod
-  [1] push to prod
-```
+## Sync with command line arguments
 
-The picker only appears on a terminal. In a pipeline or with
-`--no-interaction`, the tool behaves as it always has and reports that
-configuration is missing.
-
-The rest of this page shows the explicit forms, which stay fully supported and
-are what you want in CI.
-
-## Command Line
-
-Most sync details can be declared as CLI arguments. Here is an example for
-[receiver mode](reference/sync-modes.md#receiver) (remote → local) using manual
-database credentials:
+Most sync details can be given as arguments. This example runs [receiver mode](reference/sync-modes.md#receiver) (remote to local) with manual database credentials:
 
 ```bash
 bin/sync-tool \
@@ -53,12 +62,9 @@ bin/sync-tool \
     --target-db-password root
 ```
 
-## Configuration File
+## Sync with a configuration file
 
-For reusable, readable setups, put the sync details in a config file. YAML and
-JSON are both supported.
-
-### Using YAML (Recommended)
+For reusable setups, put the sync details in a YAML or JSON file and pass it with `-f`:
 
 ```bash
 bin/sync-tool -f config.yaml
@@ -82,11 +88,8 @@ target:
     password: root
 ```
 
-### Using JSON
-
-```bash
-bin/sync-tool -f config.json
-```
+<details>
+<summary>The same configuration as JSON</summary>
 
 ```json
 {
@@ -111,40 +114,35 @@ bin/sync-tool -f config.json
 }
 ```
 
-## Named Hosts
+</details>
 
-For workflows you repeat often, define hosts once in `~/.sync-tool/hosts.yaml`
-and reference them by name — no `-f` needed:
+Every key is listed in the [configuration reference](configuration/config-file.md).
+
+## Sync with named hosts
+
+Define hosts once in `~/.sync-tool/hosts.yaml` and reference them by name, without `-f`:
 
 ```bash
-# Sync from the "production" host to the "local" host
 bin/sync-tool production local
 ```
 
-See [Configuration → Overview](configuration.md) for how host and project config
-discovery works.
+How hosts and project environments are found is described in [Configuration discovery](configuration/discovery.md).
 
-## Common Options
+## Preview a sync with a dry run
 
-| Option | Short | Description |
-|--------|-------|-------------|
-| `--config-file` | `-f` | Path to a configuration file |
-| `--dry-run` | | Resolve and report the plan without exporting/transferring/importing |
-| `--yes` | `-y` | Skip the confirmation prompt. A writing run without a terminal (CI, Deployer, cron) needs it |
-| `--output` | | Output mode: `interactive`, `ci`, `json`, `quiet` |
-
-See the [CLI Reference](reference/cli.md) for the full option list.
-
-## A Safe First Run
-
-Preview exactly what would happen before touching any database:
+Resolve the configuration and report the plan without exporting, transferring or importing anything:
 
 ```bash
 bin/sync-tool -f config.yaml --dry-run
 ```
 
-## Next Steps
+## Common options
 
-- [Framework Guides](usage/typo3.md) — automatic credential detection
-- [Configuration](configuration.md) — full configuration options
-- [Sync Modes](reference/sync-modes.md) — how the mode is chosen
+| Option | Short | Description |
+|--------|-------|-------------|
+| `--config-file` | `-f` | Path to a configuration file |
+| `--dry-run` | | Resolve and report the plan without exporting, transferring or importing |
+| `--yes` | `-y` | Skip the confirmation prompt. A writing run without a terminal (CI, Deployer, cron) needs it |
+| `--output` | | Output mode: `interactive`, `ci`, `json`, `quiet` |
+
+All options are in the [CLI options](reference/cli.md).

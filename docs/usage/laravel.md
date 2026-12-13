@@ -1,12 +1,12 @@
+[Docs](../README.md) › [Usage](../usage.md) › Laravel
+
 # Laravel
 
-php-sync-tool can automatically detect database credentials from
-[Laravel](https://laravel.com/) applications (>= v4.0).
+php-sync-tool can automatically detect database credentials from [Laravel](https://laravel.com/) applications (>= v4.0).
 
-## Configuration File
+## Where the credentials come from
 
-The tool parses the `.env` file, reading the standard Laravel database
-variables:
+The tool parses the `.env` file, reading the standard Laravel database variables:
 
 ```dotenv
 DB_CONNECTION=mysql
@@ -61,8 +61,3 @@ ignore_table:
   - cache
   - cache_locks
 ```
-
-## Next Steps
-
-- [Configuration Reference](../configuration/config-file.md) — all configuration options
-- [Sync Modes](../reference/sync-modes.md) — different synchronization modes
