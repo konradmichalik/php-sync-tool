@@ -24,9 +24,9 @@ export default defineConfig({
     logo: '/logo.png',
 
     nav: [
-      { text: 'Guide', link: '/usage' },
+      { text: 'Usage', link: '/usage' },
       { text: 'Configuration', link: '/configuration' },
-      { text: 'Reference', link: '/reference/sync-modes' },
+      { text: 'Reference', link: '/reference' },
       {
         text: 'Links',
         items: [
@@ -36,59 +36,43 @@ export default defineConfig({
       }
     ],
 
-    sidebar: {
-      '/usage/': [
-        {
-          text: 'Getting Started',
-          items: [
-            { text: 'Introduction', link: '/background' },
-            { text: 'Quick Start', link: '/usage' },
-            { text: 'Coming from db-sync-tool', link: '/migration' }
-          ]
-        },
-        {
-          text: 'Framework Guides',
-          items: [
-            { text: 'TYPO3', link: '/usage/typo3' },
-            { text: 'Symfony', link: '/usage/symfony' },
-            { text: 'WordPress', link: '/usage/wordpress' },
-            { text: 'Drupal', link: '/usage/drupal' },
-            { text: 'Laravel', link: '/usage/laravel' }
-          ]
-        }
-      ],
-      '/configuration/': [
-        {
-          text: 'Configuration',
-          items: [
-            { text: 'Overview', link: '/configuration' },
-            { text: 'Config File Reference', link: '/configuration/config-file' },
-            { text: 'Authentication', link: '/configuration/authentication' },
-            { text: 'Advanced Options', link: '/configuration/options' },
-            { text: 'File Synchronization', link: '/configuration/file-sync' },
-            { text: 'PostgreSQL', link: '/configuration/postgresql' },
-            { text: 'Data Anonymization', link: '/configuration/anonymization' }
-          ]
-        }
-      ],
-      '/reference/': [
-        {
-          text: 'Reference',
-          items: [
-            { text: 'Sync Modes', link: '/reference/sync-modes' },
-            { text: 'CLI Reference', link: '/reference/cli' }
-          ]
-        }
-      ],
-      '/development/': [
-        {
-          text: 'Development',
-          items: [
-            { text: 'Testing', link: '/development/testing' }
-          ]
-        }
-      ]
-    },
+    sidebar: [
+      {
+        text: 'Usage',
+        link: '/usage',
+        items: [
+          { text: 'TYPO3', link: '/usage/typo3' },
+          { text: 'Symfony', link: '/usage/symfony' },
+          { text: 'Drupal', link: '/usage/drupal' },
+          { text: 'WordPress', link: '/usage/wordpress' },
+          { text: 'Laravel', link: '/usage/laravel' }
+        ]
+      },
+      {
+        text: 'Configuration',
+        link: '/configuration',
+        items: [
+          { text: 'Configuration discovery', link: '/configuration/discovery' },
+          { text: 'Configuration reference', link: '/configuration/config-file' },
+          { text: 'Authentication', link: '/configuration/authentication' },
+          { text: 'Options', link: '/configuration/options' },
+          { text: 'File synchronization', link: '/configuration/file-sync' },
+          { text: 'PostgreSQL', link: '/configuration/postgresql' },
+          { text: 'Data anonymization', link: '/configuration/anonymization' }
+        ]
+      },
+      {
+        text: 'Reference',
+        link: '/reference',
+        items: [
+          { text: 'Console commands', link: '/reference/commands' },
+          { text: 'CLI options', link: '/reference/cli' },
+          { text: 'Sync modes', link: '/reference/sync-modes' }
+        ]
+      },
+      { text: 'Migration', link: '/migration' },
+      { text: 'Background', link: '/background' }
+    ],
 
     socialLinks: [
       { icon: 'github', link: 'https://github.com/konradmichalik/php-sync-tool' }
