@@ -11,7 +11,7 @@ hero:
   actions:
     - theme: brand
       text: Get Started
-      link: /getting-started/
+      link: /background
     - theme: alt
       text: View on GitHub
       link: https://github.com/konradmichalik/php-sync-tool
@@ -24,7 +24,7 @@ features:
   - icon: 🔐
     title: Auto Credential Detection
     details: Automatically extract database credentials from TYPO3, Symfony, Drupal, WordPress, and Laravel — no manual DB config needed.
-    link: /getting-started/
+    link: /background
   - icon: 📁
     title: File Synchronization
     details: Sync files alongside (or instead of) the database with --with-files / --files-only, including exclude patterns.
@@ -32,7 +32,7 @@ features:
   - icon: 📦
     title: Composer or PHAR
     details: Install via Composer as a library dependency, or ship the single-file PHAR. PHP 8.2+, using the database and transfer tools already on your hosts.
-    link: /getting-started/installation
+    link: https://github.com/konradmichalik/php-sync-tool#-installation
   - icon: 🛡️
     title: Secure by Default
     details: SSH host-key verification is enforced, credentials are masked in logs, and protected hosts guard against accidental overwrites.
@@ -40,7 +40,7 @@ features:
   - icon: ⚡
     title: Fast Transfers
     details: gzip-compressed mysqldump with rsync transfer by default, automatic SFTP fallback, and two-hop proxy for isolated networks.
-    link: /configuration/advanced
+    link: /configuration/options
 ---
 
 ## Quick Example
@@ -59,13 +59,13 @@ Point `path` at a framework's config file and credentials are detected automatic
 
 | Framework | Version | Config File |
 |-----------|---------|-------------|
-| [TYPO3](/getting-started/typo3) | 7.6 – 12.x | `LocalConfiguration.php` / `AdditionalConfiguration.php` or `.env` |
-| [TYPO3](/getting-started/typo3) | ≥ 13 | `config/system/settings.php` / `additional.php` or `.env` |
-| [Symfony](/getting-started/symfony) | ≥ 3.4 | `.env` (`DATABASE_URL`) |
-| [Symfony](/getting-started/symfony) | ≤ 2.8 | `parameters.yml` |
-| [Drupal](/getting-started/drupal) | ≥ 8.0 | `settings.php` (via drush) |
-| [WordPress](/getting-started/wordpress) | ≥ 5.0 | `wp-config.php` |
-| [Laravel](/getting-started/laravel) | ≥ 4.0 | `.env` |
+| [TYPO3](usage/typo3.md) | 7.6 – 12.x | `LocalConfiguration.php` / `AdditionalConfiguration.php` or `.env` |
+| [TYPO3](usage/typo3.md) | ≥ 13 | `config/system/settings.php` / `additional.php` or `.env` |
+| [Symfony](usage/symfony.md) | ≥ 3.4 | `.env` (`DATABASE_URL`) |
+| [Symfony](usage/symfony.md) | ≤ 2.8 | `parameters.yml` |
+| [Drupal](usage/drupal.md) | ≥ 8.0 | `settings.php` (via drush) |
+| [WordPress](usage/wordpress.md) | ≥ 5.0 | `wp-config.php` |
+| [Laravel](usage/laravel.md) | ≥ 4.0 | `.env` |
 
 ## About This Project
 
@@ -77,4 +77,4 @@ target you did not mean to touch.
 
 It succeeds the Python [`db-sync-tool`](https://github.com/konradmichalik/db-sync-tool)
 by the same author. Existing config files keep working:
-[Coming from db-sync-tool](/getting-started/from-db-sync-tool) covers the move.
+[Coming from db-sync-tool](migration.md) covers the move.

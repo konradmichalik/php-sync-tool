@@ -10,20 +10,20 @@ of sync modes for different use cases.
 - **Database sync** from and to remote systems
   - MySQL (>= 5.5)
   - MariaDB (>= 10.0)
-  - [PostgreSQL](/configuration/postgresql)
+  - [PostgreSQL](configuration/postgresql.md)
 - **Proxy mode** between two remote systems (two-hop transfer)
-- Nine [synchronization modes](/reference/sync-modes) selected automatically from your config
+- Nine [synchronization modes](reference/sync-modes.md) selected automatically from your config
 - **Automatic database credential detection** for supported frameworks:
-  - [TYPO3](/getting-started/typo3) (>= v7.6)
-  - [Symfony](/getting-started/symfony) (>= v2.8)
-  - [Drupal](/getting-started/drupal) (>= v8.0)
-  - [WordPress](/getting-started/wordpress) (>= v5.0)
-  - [Laravel](/getting-started/laravel) (>= v4.0)
-- **[File synchronization](/configuration/file-sync)** alongside or instead of the database
+  - [TYPO3](usage/typo3.md) (>= v7.6)
+  - [Symfony](usage/symfony.md) (>= v2.8)
+  - [Drupal](usage/drupal.md) (>= v8.0)
+  - [WordPress](usage/wordpress.md) (>= v5.0)
+  - [Laravel](usage/laravel.md) (>= v4.0)
+- **[File synchronization](configuration/file-sync.md)** alongside or instead of the database
 - Dump creation (database backup) with optional retention/cleanup
 - Lifecycle **scripts** (before / after / error) and post-import SQL
 - Structured **logging** (plain or JSON) for CI and log aggregation
-- Many more [configuration options](/configuration/)
+- Many more [configuration options](configuration.md)
 
 ## Requirements
 
@@ -49,6 +49,6 @@ of sync modes for different use cases.
 
 ## Next Steps
 
-- [Installation](/getting-started/installation) — get php-sync-tool installed
-- [Quick Start](/getting-started/quickstart) — your first database sync
-- [Framework Guides](/getting-started/typo3) — framework-specific setup
+- [Installation](https://github.com/konradmichalik/php-sync-tool#-installation) — get php-sync-tool installed
+- [Quick Start](usage.md) — your first database sync
+- [Framework Guides](usage/typo3.md) — framework-specific setup

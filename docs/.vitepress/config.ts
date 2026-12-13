@@ -6,7 +6,11 @@ export default defineConfig({
 
   base: '/php-sync-tool/',
 
-  srcExclude: ['superpowers/**'],
+  srcExclude: ['development/**'],
+
+  rewrites: {
+    'README.md': 'index.md',
+  },
 
   head: [
     ['link', { rel: 'icon', type: 'image/png', href: '/php-sync-tool/logo.png' }],
@@ -20,8 +24,8 @@ export default defineConfig({
     logo: '/logo.png',
 
     nav: [
-      { text: 'Guide', link: '/getting-started/' },
-      { text: 'Configuration', link: '/configuration/' },
+      { text: 'Guide', link: '/usage' },
+      { text: 'Configuration', link: '/configuration' },
       { text: 'Reference', link: '/reference/sync-modes' },
       {
         text: 'Links',
@@ -33,24 +37,23 @@ export default defineConfig({
     ],
 
     sidebar: {
-      '/getting-started/': [
+      '/usage/': [
         {
           text: 'Getting Started',
           items: [
-            { text: 'Introduction', link: '/getting-started/' },
-            { text: 'Installation', link: '/getting-started/installation' },
-            { text: 'Quick Start', link: '/getting-started/quickstart' },
-            { text: 'Coming from db-sync-tool', link: '/getting-started/from-db-sync-tool' }
+            { text: 'Introduction', link: '/background' },
+            { text: 'Quick Start', link: '/usage' },
+            { text: 'Coming from db-sync-tool', link: '/migration' }
           ]
         },
         {
           text: 'Framework Guides',
           items: [
-            { text: 'TYPO3', link: '/getting-started/typo3' },
-            { text: 'Symfony', link: '/getting-started/symfony' },
-            { text: 'WordPress', link: '/getting-started/wordpress' },
-            { text: 'Drupal', link: '/getting-started/drupal' },
-            { text: 'Laravel', link: '/getting-started/laravel' }
+            { text: 'TYPO3', link: '/usage/typo3' },
+            { text: 'Symfony', link: '/usage/symfony' },
+            { text: 'WordPress', link: '/usage/wordpress' },
+            { text: 'Drupal', link: '/usage/drupal' },
+            { text: 'Laravel', link: '/usage/laravel' }
           ]
         }
       ],
@@ -58,10 +61,10 @@ export default defineConfig({
         {
           text: 'Configuration',
           items: [
-            { text: 'Overview', link: '/configuration/' },
-            { text: 'Config File Reference', link: '/configuration/reference' },
+            { text: 'Overview', link: '/configuration' },
+            { text: 'Config File Reference', link: '/configuration/config-file' },
             { text: 'Authentication', link: '/configuration/authentication' },
-            { text: 'Advanced Options', link: '/configuration/advanced' },
+            { text: 'Advanced Options', link: '/configuration/options' },
             { text: 'File Synchronization', link: '/configuration/file-sync' },
             { text: 'PostgreSQL', link: '/configuration/postgresql' },
             { text: 'Data Anonymization', link: '/configuration/anonymization' }

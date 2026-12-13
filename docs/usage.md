@@ -38,7 +38,7 @@ are what you want in CI.
 ## Command Line
 
 Most sync details can be declared as CLI arguments. Here is an example for
-[receiver mode](/reference/sync-modes#receiver) (remote → local) using manual
+[receiver mode](reference/sync-modes.md#receiver) (remote → local) using manual
 database credentials:
 
 ```bash
@@ -121,7 +121,7 @@ and reference them by name — no `-f` needed:
 bin/sync-tool production local
 ```
 
-See [Configuration → Overview](/configuration/) for how host and project config
+See [Configuration → Overview](configuration.md) for how host and project config
 discovery works.
 
 ## Common Options
@@ -133,7 +133,7 @@ discovery works.
 | `--yes` | `-y` | Skip the confirmation prompt. A writing run without a terminal (CI, Deployer, cron) needs it |
 | `--output` | | Output mode: `interactive`, `ci`, `json`, `quiet` |
 
-See the [CLI Reference](/reference/cli) for the full option list.
+See the [CLI Reference](reference/cli.md) for the full option list.
 
 ## A Safe First Run
 
@@ -145,6 +145,6 @@ bin/sync-tool -f config.yaml --dry-run
 
 ## Next Steps
 
-- [Framework Guides](/getting-started/typo3) — automatic credential detection
-- [Configuration](/configuration/) — full configuration options
-- [Sync Modes](/reference/sync-modes) — how the mode is chosen
+- [Framework Guides](usage/typo3.md) — automatic credential detection
+- [Configuration](configuration.md) — full configuration options
+- [Sync Modes](reference/sync-modes.md) — how the mode is chosen

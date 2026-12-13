@@ -183,7 +183,7 @@ dump → transfer → import → after_dump → anonymize → post_sql
 ```
 
 That order is deliberate. It runs after every import step, so rows brought in by
-[after-dump import](/configuration/advanced#after-dump-import) are masked too,
+[after-dump import](options.md#after-dump-import) are masked too,
 and before `post_sql`, so your own statements already see masked data.
 
 Every rule is applied in one database invocation and one transaction. A failing
@@ -205,7 +205,7 @@ unmasked data", and the dump stays so the import can be retried.
 
 Masking is independent of how the target's credentials were obtained. It applies
 just the same when they come from
-[framework auto-detection](/getting-started/) via `path` as when the `db` block
+[framework auto-detection](../background.md) via `path` as when the `db` block
 is written out in full.
 
 ## Skipping anonymization
@@ -281,7 +281,7 @@ copy is clean.
 ## What masking cannot do
 
 The strategies cover replacing values in existing rows. Everything else stays
-the job of [`post_sql`](/configuration/advanced#post-import-sql):
+the job of [`post_sql`](options.md#post-import-sql):
 
 ```yaml
 target:
@@ -295,7 +295,7 @@ target:
 ```
 
 For tables that should never be copied in the first place, `ignore_table` or a
-[partial sync](/configuration/advanced#partial-sync) is cheaper than copying and
+[partial sync](options.md#partial-sync) is cheaper than copying and
 then masking.
 
 ## Masking runs with the import
@@ -338,7 +338,7 @@ Neither `post_sql` nor the `scripts` lifecycle hooks run around it.
 
 The same rules work unchanged. The tool emits the dialect of the configured
 database system, so `hash` becomes `md5(col)` and `email` becomes
-`md5(col) || '@example.invalid'`. See [PostgreSQL](/configuration/postgresql).
+`md5(col) || '@example.invalid'`. See [PostgreSQL](postgresql.md).
 
 Table and column names are double-quoted, so PostgreSQL matches them by their exact
 case: write `realName`, not `realname`, for a column created as `"realName"` (the

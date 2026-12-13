@@ -14,7 +14,7 @@ Complete command line reference for php-sync-tool.
 | `anonymize` | Mask the local target database in place, without a sync |
 
 `pull`, `push`, `init` and `environments` are described under [Named Environments](#named-environments).
-`anonymize` is described under [Anonymizing an existing database](/configuration/anonymization#anonymizing-an-existing-database).
+`anonymize` is described under [Anonymizing an existing database](../configuration/anonymization.md#anonymizing-an-existing-database).
 Every option in this reference applies to `pull` and `push` as well, apart from the
 `ORIGIN` and `TARGET` arguments, which the environment name replaces.
 
@@ -141,7 +141,7 @@ name, show at every verbosity: prefixed `[warning]` in `interactive`, `WARNING:`
 | `--additional-dump-options` | | Extra options for the dump binary |
 | `--backup-before-import` | | Dump the target database before it is overwritten |
 | `--no-check-dump` | | Import without checking the dump is complete (present, intact, fully written) |
-| `--no-anonymize` | | Skip the target's [`anonymize` rules](/configuration/anonymization#skipping-anonymization) for this run |
+| `--no-anonymize` | | Skip the target's [`anonymize` rules](../configuration/anonymization.md#skipping-anonymization) for this run |
 | `--target-after-dump` | | Additional dump to import on the target after the main import |
 
 ### Legacy dump flags from db-sync-tool
@@ -239,7 +239,7 @@ bin/sync-tool push staging         # this project → staging
 
 An environment is a host from `hosts.yaml` or a file in `.sync-tool/`. The other
 side comes from the `local` block in `.sync-tool/defaults.yaml`. See
-[Configuration](/configuration/#the-local-block).
+[Configuration](../configuration.md#the-local-block).
 
 `init` options:
 

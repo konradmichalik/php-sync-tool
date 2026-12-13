@@ -30,7 +30,7 @@ correctly.
 
 ## Command Line
 
-Example for [receiver mode](/reference/sync-modes#receiver):
+Example for [receiver mode](../reference/sync-modes.md#receiver):
 
 ```bash
 bin/sync-tool \
@@ -104,5 +104,5 @@ ignore_table:
 
 ## Next Steps
 
-- [Configuration Reference](/configuration/reference) — all configuration options
-- [Advanced Options](/configuration/advanced) — scripts, logging, cleanup
+- [Configuration Reference](../configuration/config-file.md) — all configuration options
+- [Advanced Options](../configuration/options.md) — scripts, logging, cleanup

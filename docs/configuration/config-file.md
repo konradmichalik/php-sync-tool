@@ -39,11 +39,11 @@ stays a command.
 | `additional_dump_options` | string | Extra options for the dump binary. `additional_mysqldump_options`, the name the Python tool used, is still read. |
 | `log_file` | string | Path to a log file. |
 | `json_log` | boolean | Write the log file as JSON lines. |
-| `check_for_updates` | boolean | Check Packagist for a newer release at the start of each run (default: off). See [CLI Reference](/reference/cli#update-notices). |
-| `ssh_agent` | boolean | Insist on the running SSH agent. A loaded agent is used on its own when an endpoint has no key and no password, see [Authentication](/configuration/authentication). |
+| `check_for_updates` | boolean | Check Packagist for a newer release at the start of each run (default: off). See [CLI Reference](../reference/cli.md#update-notices). |
+| `ssh_agent` | boolean | Insist on the running SSH agent. A loaded agent is used on its own when an endpoint has no key and no password, see [Authentication](authentication.md). |
 | `use_sshpass` | boolean | Hand rsync a password through `sshpass`. Set on its own when a password is in play and the binary is installed, so it rarely needs configuring. |
-| `ssh_strict_host_key_checking` | boolean \| `accept-new` | SSH host-key verification (default: enabled). `accept-new` trusts an unknown host once, writes it to `known_hosts`, and verifies against it afterwards; see [Authentication](/configuration/authentication#host-key-verification). |
-| `files` | array | File-transfer entries (see [File Synchronization](/configuration/file-sync)). |
+| `ssh_strict_host_key_checking` | boolean \| `accept-new` | SSH host-key verification (default: enabled). `accept-new` trusts an unknown host once, writes it to `known_hosts`, and verifies against it afterwards; see [Authentication](authentication.md#host-key-verification). |
+| `files` | array | File-transfer entries (see [File Synchronization](file-sync.md)). |
 
 ## Client Object
 
@@ -68,10 +68,10 @@ Both `origin` and `target` accept the same structure:
 | `script` | object | Lifecycle commands: `before`, `after`, `error`. They run on the machine driving the sync, not on the endpoint. `scripts` is accepted as well. |
 | `db` | object | Manual database credentials (see [Database Object](#database-object)). |
 | `jump_host` | object | SSH jump host (see [Jump Host Object](#jump-host-object)). |
-| `anonymize` | object | Masking rules per table and column, target only (see [Data Anonymization](/configuration/anonymization)). |
-| `pii_check` | string | What to do about a text column that looks personal and has no `anonymize` rule: `off`, `warn` (default) or `strict`, target only (see [Unmasked personal columns](/configuration/anonymization#unmasked-personal-columns)). |
+| `anonymize` | object | Masking rules per table and column, target only (see [Data Anonymization](anonymization.md)). |
+| `pii_check` | string | What to do about a text column that looks personal and has no `anonymize` rule: `off`, `warn` (default) or `strict`, target only (see [Unmasked personal columns](anonymization.md#unmasked-personal-columns)). |
 | `pii_ignore` | array | Columns the check leaves alone, as `table.column` patterns where `*` matches anything, target only. |
-| `anonymize_salt` | string | Salt concatenated before hashing in the `hash` and `email` strategies, target only (see [Data Anonymization](/configuration/anonymization#pseudonymization-and-the-salt)). |
+| `anonymize_salt` | string | Salt concatenated before hashing in the `hash` and `email` strategies, target only (see [Data Anonymization](anonymization.md#pseudonymization-and-the-salt)). |
 
 ### Database Object
 
@@ -91,7 +91,7 @@ Under `origin.db` / `target.db`:
 | `ssl_cert` | string | Path to the client certificate. |
 | `ssl_key` | string | Path to the client key. |
 | `ssl_cipher` | string | Allowed cipher list. |
-| `type` | enum | Database system: `mysql`, `mariadb`, `postgres` (default: `mysql`). The MySQL and MariaDB binary names are detected on the endpoint, so this rarely needs setting for either. See [PostgreSQL](/configuration/postgresql). |
+| `type` | enum | Database system: `mysql`, `mariadb`, `postgres` (default: `mysql`). The MySQL and MariaDB binary names are detected on the endpoint, so this rarely needs setting for either. See [PostgreSQL](postgresql.md). |
 
 The `ssl_*` keys configure a MySQL or MariaDB client and are written into the same
 temporary credential file as the password, so no path reaches the process list. A

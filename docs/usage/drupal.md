@@ -16,7 +16,7 @@ the Drupal `settings.php` (or its installation directory).
 
 ## Command Line
 
-Example for [receiver mode](/reference/sync-modes#receiver):
+Example for [receiver mode](../reference/sync-modes.md#receiver):
 
 ```bash
 bin/sync-tool \
@@ -60,5 +60,5 @@ ignore_table:
 
 ## Next Steps
 
-- [Configuration Reference](/configuration/reference) — all configuration options
-- [Sync Modes](/reference/sync-modes) — different synchronization modes
+- [Configuration Reference](../configuration/config-file.md) — all configuration options
+- [Sync Modes](../reference/sync-modes.md) — different synchronization modes

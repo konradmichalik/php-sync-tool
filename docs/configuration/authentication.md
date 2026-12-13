@@ -30,7 +30,7 @@ target.
 The primary connection to `origin` and `target` runs through phpseclib, not the
 system SSH client, so `~/.ssh/config` does not apply: `host` must be a real
 hostname or IP, not a `Host` alias, and `user`, `port` and `IdentityFile` from
-that file are not picked up either. Only [jump hosts](/configuration/advanced#jump-host)
+that file are not picked up either. Only [jump hosts](options.md#jump-host)
 tunnel through the system `ssh` client.
 :::
 
@@ -138,7 +138,7 @@ ssh deploy@prod.example.com
 ```
 
 This applies to every channel a sync uses: the SSH connection that runs commands
-(through a [jump host](/configuration/advanced#jump-host) it is the system
+(through a [jump host](options.md#jump-host) it is the system
 `ssh`) and the `rsync` connection that moves the dump and any files. All of
 them consult the same `~/.ssh/known_hosts` and follow the setting below.
 
@@ -193,7 +193,7 @@ transfer starts failing, the host is missing from `known_hosts`; add it with
 
 ## Jump Host Authentication
 
-For [jump host](/configuration/advanced#jump-host) setups, provide the jump
+For [jump host](options.md#jump-host) setups, provide the jump
 host's own credentials under `jump_host`; if omitted, the endpoint's user/port
 are reused:
 

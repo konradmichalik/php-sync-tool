@@ -54,7 +54,7 @@ target:
       password: hash
 ```
 
-See [Data Anonymization](/configuration/anonymization) for the available
+See [Data Anonymization](anonymization.md) for the available
 strategies, the phase order and the PostgreSQL dialect. `post_sql` remains the
 place for everything masking cannot express, such as deleting rows outright.
 

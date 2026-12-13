@@ -9,9 +9,9 @@ in keys are caught early.
 | Method | Best For |
 |--------|----------|
 | Named Environments (`pull` / `push`) | Day-to-day work in a project |
-| [Config Files](/configuration/reference) | Complex setups, CI/CD pipelines, reproducibility |
+| [Config Files](configuration/config-file.md) | Complex setups, CI/CD pipelines, reproducibility |
 | Named Hosts | Quick, repeated syncs across projects |
-| [CLI Arguments](/reference/cli) | One-off syncs, scripting, overrides |
+| [CLI Arguments](reference/cli.md) | One-off syncs, scripting, overrides |
 
 ## Quick Example
 
@@ -108,7 +108,7 @@ directory upwards.
 Where a `.sync-tool` directory is missing, the db-sync-tool name `.db-sync-tool`
 is read in its place and the tool says so. The two are never merged: with both
 present, `.sync-tool` wins and the tool names the one it ignored. See
-[Coming from db-sync-tool](/getting-started/from-db-sync-tool#what-is-guaranteed).
+[Coming from db-sync-tool](migration.md#what-is-guaranteed).
 
 ### Resolution Order
 
@@ -140,7 +140,7 @@ target:
 ```
 
 The combination of remote/local endpoints determines the
-[sync mode](/reference/sync-modes) automatically.
+[sync mode](reference/sync-modes.md) automatically.
 
 ### Framework Type
 
@@ -163,7 +163,7 @@ ignore_table:
 
 ## Next Steps
 
-- [Full Reference](/configuration/reference) — all configuration options
-- [Authentication](/configuration/authentication) — SSH keys, agent, passwords
-- [Advanced Options](/configuration/advanced) — scripts, links, jump hosts, cleanup
-- [File Synchronization](/configuration/file-sync) — syncing files
+- [Full Reference](configuration/config-file.md) — all configuration options
+- [Authentication](configuration/authentication.md) — SSH keys, agent, passwords
+- [Advanced Options](configuration/options.md) — scripts, links, jump hosts, cleanup
+- [File Synchronization](configuration/file-sync.md) — syncing files

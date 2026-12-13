@@ -15,7 +15,7 @@ Guidance for coding agents working in this repository.
 - `src/`: PSR-4 namespace `KonradMichalik\SyncTool\`, organized by area: `Command`, `Config`, `Database`, `Recipe` (framework credential detection), `Remote`, `Mode`, `Lifecycle`, `Backup`, `Security`, `Logging`, `Output`, `Update`, `Enum`, `Exception`, `Util`
 - `tests/Unit/`, `tests/Integration/`, `tests/Fixture/`: PHPUnit suites (`unit`, `integration`)
 - `docker/`: local sync playground with two hosts and separate MariaDB databases, used by the integration tests (see `docker/README.md`)
-- `docs/`: VitePress documentation site (`getting-started/`, `configuration/`, `reference/`, `development/`), built via `package.json`
+- `docs/`: VitePress documentation site (`usage/`, `configuration/`, `reference/`, `development/`), built via `package.json`
 - `box.json`, `.phive/phars.xml`: PHAR build with Box, pinned via PHIVE
 
 ## Development commands

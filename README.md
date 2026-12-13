@@ -29,17 +29,30 @@ WordPress and Laravel**.
 
 ## 🔥 Installation
 
+### Requirements
+
+- PHP 8.2 or higher
+- `mysql` and `mysqldump` (or `psql` and `pg_dump` for [PostgreSQL](https://konradmichalik.github.io/php-sync-tool/configuration/postgresql)), plus `gzip` and `gunzip`, on the executing hosts
+- `rsync` for fast transfers (optional, SFTP is used automatically if rsync is missing)
+- `sshpass` only for password-based rsync
+- SSH access to remote systems, for remote syncs
+
+### Composer
+
 ```bash
 composer require konradmichalik/php-sync-tool
 ```
 
-Or use the standalone PHAR build (`sync-tool.phar`), see
-[Installation](https://konradmichalik.github.io/php-sync-tool/getting-started/installation).
+The executable is then available at `vendor/bin/sync-tool`. The documentation writes it as `bin/sync-tool` for brevity.
 
-> [!IMPORTANT]
-> Needs PHP **8.2+**, the client for your database system on the executing host(s)
-> (`mysql`/`mysqldump`, or `psql`/`pg_dump` for PostgreSQL), `gzip`/`gunzip`, and `rsync`
-> (optionally `sshpass` for password-based rsync).
+### PHAR
+
+For use outside a Composer project, for example on a deploy host or in CI, use the single-file `sync-tool.phar` build ([how to build it](CONTRIBUTING.md#build-the-phar)). It bundles all dependencies and only needs PHP 8.2+:
+
+```bash
+chmod +x sync-tool.phar
+./sync-tool.phar --help
+```
 
 ## 🚀 Quick start
 
@@ -56,7 +69,7 @@ for explicit configuration files, named hosts and the full option list.
 
 This tool succeeds the Python [`db-sync-tool`](https://github.com/konradmichalik/db-sync-tool).
 Existing config files keep working unchanged, see
-[Coming from db-sync-tool](https://konradmichalik.github.io/php-sync-tool/getting-started/from-db-sync-tool).
+[Coming from db-sync-tool](https://konradmichalik.github.io/php-sync-tool/migration).
 
 ## 🧑‍💻 Contributing
 

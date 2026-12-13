@@ -15,9 +15,9 @@ covers database and file synchronization in one Composer dependency or PHAR,
 running on the PHP that is already there.
 
 Starting fresh also made room for things the Python tool never had: named
-environments with [`init`, `pull` and `push`](/getting-started/quickstart), an
-interactive sync picker, [PostgreSQL support](/configuration/postgresql), and
-[declarative anonymization](/configuration/anonymization) for GDPR-safe copies.
+environments with [`init`, `pull` and `push`](usage.md), an
+interactive sync picker, [PostgreSQL support](configuration/postgresql.md), and
+[declarative anonymization](configuration/anonymization.md) for GDPR-safe copies.
 
 ## What Is Guaranteed
 
@@ -32,10 +32,10 @@ That promise covers:
 
 - The **file format** and every key in it: `origin`, `target`, `db`,
   `ignore_table`, `type`, `jump_host`, `console`, `script` and the rest of the
-  [configuration reference](/configuration/reference).
+  [configuration reference](configuration/config-file.md).
 - **Renamed keys**, under their old names too. `additional_mysqldump_options`
   is still read as `additional_dump_options`.
-- The **nine sync modes**, [derived the same way](/reference/sync-modes) from
+- The **nine sync modes**, [derived the same way](reference/sync-modes.md) from
   the presence and equality of `host` entries.
 - **Framework detection** for TYPO3, Symfony, Drupal, WordPress and Laravel.
 - The **directory names** `~/.db-sync-tool/` and `.db-sync-tool/`, read as a
@@ -59,7 +59,7 @@ Everything outside that list is free to differ, and does.
 | rsync toggle | `--use-rsync` (opt in) | rsync is the default, `--no-rsync` opts out to SFTP |
 | Shell completion | built-in (`--install-completion`) | `sync-tool completion <shell>`, from Symfony Console |
 | Interactive selection | interactive prompts / discovery | the sync picker on a terminal, `environments` without one |
-| Databases | MySQL / MariaDB | MySQL / MariaDB / [PostgreSQL](/configuration/postgresql) |
+| Databases | MySQL / MariaDB | MySQL / MariaDB / [PostgreSQL](configuration/postgresql.md) |
 
 The command-line flags carry over where they exist here, so `-f`, `-y` and the
 endpoint overrides read the same:
@@ -100,13 +100,13 @@ those values belong in the `files` block.
 php-sync-tool tunnels through jump hosts using the system SSH client
 (`ssh -J` / ProxyJump). The `jump_host` block accepts `host`, `user`,
 `password`, `ssh_key` and `port`. See
-[Advanced Options → Jump Host](/configuration/advanced#jump-host).
+[Advanced Options → Jump Host](configuration/options.md#jump-host).
 
 ## Deliberately Absent
 
 These exist in the Python tool and are not planned here. They serve interactive
 exploration, which explicit config files, host arguments and
-[`@hostname` links](/configuration/advanced#linking-hosts) cover in a way that
+[`@hostname` links](configuration/options.md#linking-hosts) cover in a way that
 also works unattended:
 
 - Interactive host and config discovery prompts beyond the sync picker
@@ -119,4 +119,4 @@ something you rely on is missing, [open an issue](https://github.com/konradmicha
 ## Getting Help
 
 - [GitHub Issues](https://github.com/konradmichalik/php-sync-tool/issues)
-- [Configuration Reference](/configuration/reference)
+- [Configuration Reference](configuration/config-file.md)

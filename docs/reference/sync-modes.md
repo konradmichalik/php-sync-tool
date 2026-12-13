@@ -28,7 +28,7 @@ transfer needed.
 Pull a database dump from a remote system (origin) to your local system
 (target). **This is the default and most common mode.**
 
-![Sync mode receiver](/images/sm-receiver.png)
+![Sync mode receiver](../images/sm-receiver.png)
 
 Origin has a `host`, target does not:
 
@@ -49,7 +49,7 @@ remote databases.
 Send a database dump from your local system (origin) to a remote system
 (target).
 
-![Sync mode sender](/images/sm-sender.png)
+![Sync mode sender](../images/sm-sender.png)
 
 Target has a `host`, origin does not:
 
@@ -75,7 +75,7 @@ production hosts.
 Transfer a database between two remote systems using your local machine as a
 relay (two hops). Useful when origin and target cannot connect directly.
 
-![Sync mode proxy](/images/sm-proxy.png)
+![Sync mode proxy](../images/sm-proxy.png)
 
 Both origin and target have a `host` (different hosts):
 
@@ -104,7 +104,7 @@ in transit out of their reach.
 
 Create a database dump on your local system, without transfer or import.
 
-![Sync mode dump local](/images/sm-dump-local.png)
+![Sync mode dump local](../images/sm-dump-local.png)
 
 Origin and target are both local and resolve to the same system:
 
@@ -122,7 +122,7 @@ target:
 
 Create a database dump on a remote system, without transfer or import.
 
-![Sync mode dump remote](/images/sm-dump-remote.png)
+![Sync mode dump remote](../images/sm-dump-remote.png)
 
 The same `host` in both origin and target:
 
@@ -177,7 +177,7 @@ target:
 
 Copy a database between two different local paths/databases.
 
-![Sync mode sync local](/images/sm-sync-local.png)
+![Sync mode sync local](../images/sm-sync-local.png)
 
 No `host` entries, but different `path` (or database):
 
@@ -194,7 +194,7 @@ target:
 
 Copy a database between two paths on the **same** remote system.
 
-![Sync mode sync remote](/images/sm-sync-remote.png)
+![Sync mode sync remote](../images/sm-sync-remote.png)
 
 Same `host`, different `path` (or database):
 
