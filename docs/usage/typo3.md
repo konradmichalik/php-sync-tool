@@ -86,7 +86,7 @@ TYPO3_CONF_VARS__DB__Connections__Default__password=db
 type: TYPO3
 origin:
   name: Production
-  host: 192.87.33.123
+  host: 192.0.2.10
   user: ssh_deploy_user
   path: /var/www/html/shared/typo3conf/LocalConfiguration.php
 target:

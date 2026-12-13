@@ -6,7 +6,7 @@ php-sync-tool can automatically detect database credentials from [Drupal](https:
 
 ## How It Works
 
-Point `path` at the Drupal `settings.php`. The tool reads the `$databases['default']['default']` entry from the file directly. If the file cannot be read, it falls back to [`drush core-status`](https://www.drush.org/latest/commands/core_status/).
+Point `path` at the Drupal `settings.php`. The tool reads the `$databases['default']['default']` entry from the file directly. If the file is read but returns no content, it falls back to [`drush core-status`](https://www.drush.org/latest/commands/core_status/).
 
 ## Prerequisites
 
@@ -47,7 +47,7 @@ target:
 type: Drupal
 origin:
   name: Production
-  host: 192.87.33.123
+  host: 192.0.2.10
   user: ssh_deploy_user
   path: /var/www/html/drupal/sites/default/settings.php
 target:

@@ -28,7 +28,7 @@ Synchronize databases (and optionally files) between local and remote systems ov
 
 - PHP 8.2 or higher
 - `mysql` and `mysqldump` (or `psql` and `pg_dump` for [PostgreSQL](https://konradmichalik.github.io/php-sync-tool/configuration/postgresql)), plus `gzip` and `gunzip`, on the executing hosts
-- `rsync` for fast transfers (optional, SFTP is used automatically if rsync is missing)
+- `rsync` for fast transfers (optional, SFTP is used automatically if rsync is missing; required for file sync between two local paths)
 - `sshpass` only for password-based rsync
 - SSH access to remote systems, for remote syncs
 
@@ -42,7 +42,7 @@ The executable is then available at `vendor/bin/sync-tool`. The documentation wr
 
 ### PHAR
 
-For use outside a Composer project, for example on a deploy host or in CI, use the single-file `sync-tool.phar` build ([how to build it](CONTRIBUTING.md#build-the-phar)). It bundles all dependencies and only needs PHP 8.2+:
+For use outside a Composer project, for example on a deploy host or in CI, use the single-file `sync-tool.phar` build ([how to build it](CONTRIBUTING.md#build-the-phar)). It bundles all PHP dependencies; the client binaries listed above are still needed:
 
 ```bash
 chmod +x sync-tool.phar

@@ -1,6 +1,6 @@
-[Docs](../README.md) › [Configuration](../configuration.md) › Configuration Reference
+[Docs](../README.md) › [Configuration](../configuration.md) › Configuration reference
 
-# Configuration Reference
+# Configuration reference
 
 Complete reference for `config.yaml` (or `config.json`). Configuration is validated against a JSON schema: wrong types are rejected, and so is a key the tool does not know, so a misspelled `ignore_tabel` is reported instead of quietly doing nothing. Keys beginning with `x` or `.` are left to you, which keeps YAML anchor blocks such as `.defaults: &defaults` usable.
 
@@ -31,7 +31,7 @@ Treat a configuration file the way you treat a `Makefile` or a CI pipeline defin
 | `additional_dump_options` | string | Extra options for the dump binary. `additional_mysqldump_options`, the name the Python tool used, is still read. |
 | `log_file` | string | Path to a log file. |
 | `json_log` | boolean | Write the log file as JSON lines. |
-| `check_for_updates` | boolean | Check Packagist for a newer release at the start of each run (default: off). See [CLI Reference](../reference/cli.md#update-notices). |
+| `check_for_updates` | boolean | Check Packagist for a newer release at the start of each run (default: off). See [CLI options](../reference/cli.md#update-notices). |
 | `ssh_agent` | boolean | Insist on the running SSH agent. A loaded agent is used on its own when an endpoint has no key and no password, see [Authentication](authentication.md). |
 | `use_sshpass` | boolean | Hand rsync a password through `sshpass`. Set on its own when a password is in play and the binary is installed, so it rarely needs configuring. |
 | `ssh_strict_host_key_checking` | boolean \| `accept-new` | SSH host-key verification (default: enabled). `accept-new` trusts an unknown host once, writes it to `known_hosts`, and verifies against it afterwards; see [Authentication](authentication.md#host-key-verification). |

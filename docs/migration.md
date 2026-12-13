@@ -72,7 +72,7 @@ sync-tool -f config.yaml --files-only --files-target /var/www/target/fileadmin
 
 ### Jump Hosts
 
-php-sync-tool tunnels through jump hosts using the system SSH client (`ssh -J` / ProxyJump). The `jump_host` block accepts `host`, `user`, `password`, `ssh_key` and `port`. See [Advanced Options → Jump Host](configuration/options.md#jump-host).
+php-sync-tool tunnels through jump hosts using the system SSH client (`ssh -J` / ProxyJump). The `jump_host` block accepts `host`, `user`, `password`, `ssh_key` and `port`. See [Jump Host](configuration/options.md#jump-host).
 
 ## Deliberately Absent
 

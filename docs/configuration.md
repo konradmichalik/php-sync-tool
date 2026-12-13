@@ -12,4 +12,4 @@ Every setting of php-sync-tool, given as command line arguments or in configurat
 | [PostgreSQL](configuration/postgresql.md) | Selecting PostgreSQL, requirements, differences from MySQL |
 | [Data anonymization](configuration/anonymization.md) | Masking strategies, presets, the PII check, anonymizing an existing database |
 
-One-off syncs, scripts and overrides are easiest with command line arguments, see the [CLI reference](reference/cli.md).
+One-off syncs, scripts and overrides are easiest with command line arguments, see the [CLI options](reference/cli.md).

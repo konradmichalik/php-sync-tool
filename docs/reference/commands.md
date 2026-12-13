@@ -121,7 +121,7 @@ Pulls the database of a named environment into this project.
 bin/sync-tool pull production
 ```
 
-An environment is a host from `hosts.yaml` or a file in `.sync-tool/`. The other side comes from the `local` block in `.sync-tool/defaults.yaml`. See [Configuration discovery](../configuration/discovery.md#the-local-block). Every [CLI option](cli.md) applies to `pull` as well, apart from the `ORIGIN` and `TARGET` arguments, which the environment name replaces.
+An environment is a host from `hosts.yaml` or a file in `.sync-tool/`. The other side comes from the `local` block in `.sync-tool/defaults.yaml`. See [Configuration discovery](../configuration/discovery.md#the-local-block). Every [CLI option](cli.md) applies to `pull` as well, apart from the `ORIGIN` and `TARGET` arguments, which the environment name replaces, and `--config-file` and `--host-file`, which `pull` and `push` ignore.
 
 ## push
 

@@ -23,14 +23,14 @@ How to run a sync with php-sync-tool: by environment name, with command line arg
    ```text
    .sync-tool/
    ├── defaults.yaml   # framework plus the `local` block describing this machine
-   └── prod.yaml       # the "prod" environment
+   └── production.yaml # the "production" environment (the default name)
    ```
 
 1. Pull that environment's database into this project, or push this project's database to it:
 
    ```bash
-   bin/sync-tool pull prod
-   bin/sync-tool push prod
+   bin/sync-tool pull production
+   bin/sync-tool push production
    ```
 
 Called with no arguments on a terminal, `bin/sync-tool` offers every sync it can find:

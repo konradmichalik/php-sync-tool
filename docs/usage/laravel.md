@@ -49,7 +49,7 @@ target:
 type: Laravel
 origin:
   name: Production
-  host: 192.87.33.123
+  host: 192.0.2.10
   user: ssh_deploy_user
   path: /var/www/html/laravel/.env
 target:

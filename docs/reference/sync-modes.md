@@ -1,6 +1,6 @@
-[Docs](../README.md) › [Reference](../reference.md) › Sync Modes
+[Docs](../README.md) › [Reference](../reference.md) › Sync modes
 
-# Sync Modes
+# Sync modes
 
 php-sync-tool selects a synchronization mode automatically based on the origin and target configuration: specifically whether each endpoint is remote (has a `host`), whether both point at the same host, and whether an import file is given. You never set the mode explicitly.
 

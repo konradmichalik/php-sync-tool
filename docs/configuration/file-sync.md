@@ -1,6 +1,6 @@
-[Docs](../README.md) › [Configuration](../configuration.md) › File Synchronization
+[Docs](../README.md) › [Configuration](../configuration.md) › File synchronization
 
-# File Synchronization
+# File synchronization
 
 Beyond databases, php-sync-tool can synchronize files between the same origin/target endpoints, using the same transport (rsync, with SFTP fallback, and two-hop proxy support). This replaces the need for a separate file-sync tool.
 

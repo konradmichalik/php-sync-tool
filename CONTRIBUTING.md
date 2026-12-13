@@ -87,6 +87,6 @@ npm run docs:dev     # also docs:build and docs:preview
 1. Commit with `<type>: <description>`, where the type is one of `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`.
 1. Open the pull request against `main`.
 
-GitHub Actions runs `composer audit` and the unit tests on PHP 8.2 to 8.6, the integration tests against the Docker stack, coverage, lint and static analysis, and the documentation check.
+GitHub Actions runs the checks listed under [Continuous Integration](docs/development/testing.md#continuous-integration).
 
 When behaviour changes, update the affected documentation in the same pull request.

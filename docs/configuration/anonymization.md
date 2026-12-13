@@ -1,6 +1,6 @@
-[Docs](../README.md) › [Configuration](../configuration.md) › Data Anonymization
+[Docs](../README.md) › [Configuration](../configuration.md) › Data anonymization
 
-# Data Anonymization
+# Data anonymization
 
 A production database pulled into a development environment routinely carries personal data: names, addresses, mail addresses, password hashes. Under the GDPR that data has no place in a non-production system without a reason. The `anonymize` block masks it as part of the sync, so the plaintext never sits in the copy waiting for someone to remember a cleanup step.
 
