@@ -1,9 +1,10 @@
+[Docs](../README.md) › [Usage](../usage.md) › WordPress
+
 # WordPress
 
-php-sync-tool can automatically detect database credentials from
-[WordPress](https://wordpress.org) applications (>= v5.0).
+php-sync-tool can automatically detect database credentials from [WordPress](https://wordpress.org) applications (>= v5.0).
 
-## Configuration File
+## Where the credentials come from
 
 The tool parses `wp-config.php`, reading the standard database constants:
 
@@ -16,7 +17,7 @@ define( 'DB_HOST', 'localhost' );
 
 ## Command Line
 
-Example for [receiver mode](/reference/sync-modes#receiver):
+Example for [receiver mode](../reference/sync-modes.md#receiver):
 
 ```bash
 bin/sync-tool \
@@ -46,7 +47,7 @@ target:
 type: WordPress
 origin:
   name: Production
-  host: 192.87.33.123
+  host: 192.0.2.10
   user: ssh_deploy_user
   path: /var/www/html/wordpress/wp-config.php
 target:
@@ -54,8 +55,3 @@ target:
 ignore_table:
   - wp_sessions
 ```
-
-## Next Steps
-
-- [Configuration Reference](/configuration/reference) — all configuration options
-- [Sync Modes](/reference/sync-modes) — different synchronization modes

@@ -1,36 +1,35 @@
+[Docs](../README.md) › [Usage](../usage.md) › TYPO3
+
 # TYPO3
 
-php-sync-tool can automatically detect database credentials from
-[TYPO3](https://typo3.org/) applications (>= v7.6).
+php-sync-tool can automatically detect database credentials from [TYPO3](https://typo3.org/) applications (>= v7.6).
 
 ## Configuration Files
 
-Point `path` at one of the following. The tool detects the framework from the
-file name and reads the credentials (over SSH for remote systems):
+Point `path` at one of the following. The tool detects the framework from the file name and reads the credentials (over SSH for remote systems):
 
 | File | TYPO3 Version | Notes |
 |------|---------------|-------|
-| `LocalConfiguration.php` | v7.6 – v12.x | Standard configuration |
-| `AdditionalConfiguration.php` | v7.6 – v12.x | Override configuration |
+| `LocalConfiguration.php` | v7.6 to v12.x | Standard configuration |
+| `AdditionalConfiguration.php` | v7.6 to v12.x | Override configuration |
 | `config/system/settings.php` | v13+ | New location (Composer mode) |
 | `config/system/additional.php` | v13+ | New override location |
 | `.env` | v9+ | Environment-based configuration |
 
 ::: tip TYPO3 v13 Changes
 In TYPO3 v13 the configuration files were relocated:
+
 - `typo3conf/LocalConfiguration.php` → `config/system/settings.php`
 - `typo3conf/AdditionalConfiguration.php` → `config/system/additional.php`
 
 Both old and new paths are supported.
 :::
 
-PHP configuration files are read by evaluating them with the PHP CLI and
-serializing the resolved connection settings, so computed values are handled
-correctly.
+PHP configuration files are read by evaluating them with the PHP CLI and serializing the resolved connection settings, so computed values are handled correctly.
 
 ## Command Line
 
-Example for [receiver mode](/reference/sync-modes#receiver):
+Example for [receiver mode](../reference/sync-modes.md#receiver):
 
 ```bash
 bin/sync-tool \
@@ -43,7 +42,7 @@ bin/sync-tool \
 
 ## Configuration File
 
-### TYPO3 v7.6 – v12.x
+### TYPO3 v7.6 to v12.x
 
 ```yaml
 # config.yaml
@@ -71,8 +70,7 @@ target:
 
 ## .env Support
 
-Credentials can also be parsed from a `.env` file. Point `path` at it — the tool
-reads the default TYPO3 connection variables:
+Credentials can also be parsed from a `.env` file. Point `path` at it; the tool reads the default TYPO3 connection variables:
 
 ```dotenv
 TYPO3_CONF_VARS__DB__Connections__Default__dbname=db
@@ -88,7 +86,7 @@ TYPO3_CONF_VARS__DB__Connections__Default__password=db
 type: TYPO3
 origin:
   name: Production
-  host: 192.87.33.123
+  host: 192.0.2.10
   user: ssh_deploy_user
   path: /var/www/html/shared/typo3conf/LocalConfiguration.php
 target:
@@ -101,8 +99,3 @@ ignore_table:
   - be_sessions
   - fe_sessions
 ```
-
-## Next Steps
-
-- [Configuration Reference](/configuration/reference) — all configuration options
-- [Advanced Options](/configuration/advanced) — scripts, logging, cleanup

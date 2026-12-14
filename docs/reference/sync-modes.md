@@ -1,9 +1,8 @@
-# Sync Modes
+[Docs](../README.md) › [Reference](../reference.md) › Sync modes
 
-php-sync-tool selects a synchronization mode automatically based on the origin
-and target configuration — specifically whether each endpoint is remote (has a
-`host`), whether both point at the same host, and whether an import file is
-given. You never set the mode explicitly.
+# Sync modes
+
+php-sync-tool selects a synchronization mode automatically based on the origin and target configuration: specifically whether each endpoint is remote (has a `host`), whether both point at the same host, and whether an import file is given. You never set the mode explicitly.
 
 ## Overview
 
@@ -19,16 +18,13 @@ given. You never set the mode explicitly.
 | [Sync Local](#sync-local) | Local | Local (diff path) | Copy between two local databases |
 | [Sync Remote](#sync-remote) | Remote | Remote (same host, diff path) | Copy within one remote system |
 
-The `--import-file` (`-i`) option selects the import modes. The dump modes are
-selected when origin and target resolve to the **same** host/database with no
-transfer needed.
+The `--import-file` (`-i`) option selects the import modes. The dump modes are selected when origin and target resolve to the **same** host/database with no transfer needed.
 
-## Receiver {#receiver}
+## Receiver
 
-Pull a database dump from a remote system (origin) to your local system
-(target). **This is the default and most common mode.**
+Pull a database dump from a remote system (origin) to your local system (target). **This is the default and most common mode.**
 
-![Sync mode receiver](/images/sm-receiver.png)
+![Sync mode receiver](../images/sm-receiver.png)
 
 Origin has a `host`, target does not:
 
@@ -41,15 +37,13 @@ target:
   path: /var/www/local/LocalConfiguration.php
 ```
 
-**Use cases:** pulling production data to local development, local backups of
-remote databases.
+**Use cases:** pulling production data to local development, local backups of remote databases.
 
-## Sender {#sender}
+## Sender
 
-Send a database dump from your local system (origin) to a remote system
-(target).
+Send a database dump from your local system (origin) to a remote system (target).
 
-![Sync mode sender](/images/sm-sender.png)
+![Sync mode sender](../images/sm-sender.png)
 
 Target has a `host`, origin does not:
 
@@ -62,20 +56,17 @@ target:
   path: /var/www/html/LocalConfiguration.php
 ```
 
-**Use cases:** pushing local data to staging, deploying database changes to test
-environments.
+**Use cases:** pushing local data to staging, deploying database changes to test environments.
 
 ::: warning
-Be careful when sending to remote systems. Consider `protect: true` on
-production hosts.
+Be careful when sending to remote systems. Consider `protect: true` on production hosts.
 :::
 
-## Proxy {#proxy}
+## Proxy
 
-Transfer a database between two remote systems using your local machine as a
-relay (two hops). Useful when origin and target cannot connect directly.
+Transfer a database between two remote systems using your local machine as a relay (two hops). Useful when origin and target cannot connect directly.
 
-![Sync mode proxy](/images/sm-proxy.png)
+![Sync mode proxy](../images/sm-proxy.png)
 
 Both origin and target have a `host` (different hosts):
 
@@ -90,21 +81,17 @@ target:
   path: /var/www/html/LocalConfiguration.php
 ```
 
-**Flow:** dump on origin → transfer to local → transfer to target → import on
-target.
+**Flow:** dump on origin → transfer to local → transfer to target → import on target.
 
-The dump passes through a staging directory the tool creates under the system
-temporary directory with mode `700` and an unguessable name, and removes when the
-transfer ends. On a machine several people have accounts on, that keeps the data
-in transit out of their reach.
+The dump passes through a staging directory the tool creates under the system temporary directory with mode `700` and an unguessable name, and removes when the transfer ends. On a machine several people have accounts on, that keeps the data in transit out of their reach.
 
 **Use cases:** syncing isolated environments, cross-datacenter transfers.
 
-## Dump Local {#dump-local}
+## Dump Local
 
 Create a database dump on your local system, without transfer or import.
 
-![Sync mode dump local](/images/sm-dump-local.png)
+![Sync mode dump local](../images/sm-dump-local.png)
 
 Origin and target are both local and resolve to the same system:
 
@@ -118,11 +105,11 @@ target:
 
 **Use cases:** local backups, snapshots before risky operations.
 
-## Dump Remote {#dump-remote}
+## Dump Remote
 
 Create a database dump on a remote system, without transfer or import.
 
-![Sync mode dump remote](/images/sm-dump-remote.png)
+![Sync mode dump remote](../images/sm-dump-remote.png)
 
 The same `host` in both origin and target:
 
@@ -140,7 +127,7 @@ target:
 
 **Use cases:** remote backup creation, scheduled backups.
 
-## Import Local {#import-local}
+## Import Local
 
 Import an existing dump file into a local database. Selected by `-i`:
 
@@ -155,10 +142,9 @@ target:
 
 **Use cases:** restoring from backup, importing a shared dump.
 
-## Import Remote {#import-remote}
+## Import Remote
 
-Import an existing dump file into a remote database. Selected by `-i` with a
-remote target:
+Import an existing dump file into a remote database. Selected by `-i` with a remote target:
 
 ```bash
 bin/sync-tool -f config.yaml -i /path/to/dump.sql.gz
@@ -173,11 +159,11 @@ target:
 
 **Use cases:** restoring remote systems, deploying database snapshots.
 
-## Sync Local {#sync-local}
+## Sync Local
 
 Copy a database between two different local paths/databases.
 
-![Sync mode sync local](/images/sm-sync-local.png)
+![Sync mode sync local](../images/sm-sync-local.png)
 
 No `host` entries, but different `path` (or database):
 
@@ -190,11 +176,11 @@ target:
 
 **Use cases:** syncing between local projects, testing migrations locally.
 
-## Sync Remote {#sync-remote}
+## Sync Remote
 
 Copy a database between two paths on the **same** remote system.
 
-![Sync mode sync remote](/images/sm-sync-remote.png)
+![Sync mode sync remote](../images/sm-sync-remote.png)
 
 Same `host`, different `path` (or database):
 
@@ -209,5 +195,4 @@ target:
   path: /var/www/staging/LocalConfiguration.php
 ```
 
-**Use cases:** copying production to staging on the same server, refreshing a
-test environment.
+**Use cases:** copying production to staging on the same server, refreshing a test environment.

@@ -15,7 +15,7 @@ Guidance for coding agents working in this repository.
 - `src/`: PSR-4 namespace `KonradMichalik\SyncTool\`, organized by area: `Command`, `Config`, `Database`, `Recipe` (framework credential detection), `Remote`, `Mode`, `Lifecycle`, `Backup`, `Security`, `Logging`, `Output`, `Update`, `Enum`, `Exception`, `Util`
 - `tests/Unit/`, `tests/Integration/`, `tests/Fixture/`: PHPUnit suites (`unit`, `integration`)
 - `docker/`: local sync playground with two hosts and separate MariaDB databases, used by the integration tests (see `docker/README.md`)
-- `docs/`: VitePress documentation site (`getting-started/`, `configuration/`, `reference/`, `development/`), built via `package.json`
+- `docs/`: VitePress documentation site (`usage/`, `configuration/`, `reference/`, `development/`), built via `package.json`
 - `box.json`, `.phive/phars.xml`: PHAR build with Box, pinned via PHIVE
 
 ## Development commands
@@ -54,7 +54,7 @@ composer test:scenarios     # docker:up plus test:integration
 composer docker:down
 ```
 
-CI (`.github/workflows/tests.yml`, token permission `contents: read`) runs `composer audit` and `composer test` (unit tests without coverage) on PHP 8.2 to 8.6 against Symfony 6.x and 7.x, plus 8.x on PHP 8.5 and 8.6, a `scenarios` job that starts the Docker stack and runs `composer test:integration -- --fail-on-skipped` on PHP 8.4, and a separate coverage job on PHP 8.4 with Xdebug that uploads `clover.xml`. Lint and static analysis run through the shared reusable workflow `cgl.yml` on PHP 8.4. `docs.yml` deploys the VitePress site to GitHub Pages.
+CI (`.github/workflows/tests.yml`, token permission `contents: read`) runs `composer audit` and `composer test` (unit tests without coverage) on PHP 8.2 to 8.6 against Symfony 6.x and 7.x, plus 8.x on PHP 8.5 and 8.6, a `scenarios` job that starts the Docker stack and runs `composer test:integration -- --fail-on-skipped` on PHP 8.4, and a separate coverage job on PHP 8.4 with Xdebug that uploads `clover.xml`. Lint and static analysis run through the shared reusable workflow `cgl.yml` on PHP 8.4. `docs.yml` deploys the VitePress site to GitHub Pages. `docs-check.yml` runs the shared documentation check (check-docs and markdownlint) on every pull request.
 
 ## Code style and static analysis
 

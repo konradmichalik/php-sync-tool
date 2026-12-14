@@ -1,7 +1,8 @@
+[Contributing](../../CONTRIBUTING.md) › Testing
+
 # Testing
 
-php-sync-tool ships with a unit test suite and a Docker-backed integration
-suite, plus a full static-analysis and code-style toolchain.
+php-sync-tool ships with a unit test suite and a Docker-backed integration suite, plus a full static-analysis and code-style toolchain.
 
 ## Prerequisites
 
@@ -27,15 +28,14 @@ composer test:coverage
 
 ## Integration Tests
 
-End-to-end sync scenarios run against a Docker stack (web nodes, MariaDB
-databases, and a proxy/bastion for jump-host and proxy modes):
+End-to-end sync scenarios run against a Docker stack (web nodes, MariaDB databases, and a proxy/bastion for jump-host and proxy modes):
 
 ```bash
 # Bring the stack up, then run the integration suite
 composer test:scenarios
 ```
 
-This is equivalent to:
+This is equivalent to the first two lines; stop the stack afterwards with the third:
 
 ```bash
 composer docker:up          # build and start the containers
@@ -43,8 +43,7 @@ composer test:integration   # run the integration test suite
 composer docker:down         # tear the stack down (-v removes volumes)
 ```
 
-Integration tests are skipped in CI (no Docker) and are meant to be run locally
-with the stack up.
+Locally, the integration suite is skipped while the stack is not running. CI starts the stack and runs the suite with `--fail-on-skipped` (job `scenarios`).
 
 ## Static Analysis & Code Style
 
@@ -64,12 +63,8 @@ composer fix
 composer migration
 ```
 
-::: tip Before Committing
-Run the full battery — `composer test`, `composer sca`, `composer lint`, and a
-Rector dry-run — and verify cross-version Symfony compatibility
-(`^6.4 || ^7.0 || ^8.0`). A warm php-cs-fixer cache can mask issues, so use
-`--using-cache=no` when in doubt.
-:::
+> [!TIP]
+> Before committing, run the full battery (`composer test`, `composer sca`, `composer lint` and a Rector dry-run) and verify cross-version Symfony compatibility (`^6.4 || ^7.0 || ^8.0`). A warm php-cs-fixer cache can mask issues, so use `--using-cache=no` when in doubt.
 
 ## Test Structure
 
@@ -88,6 +83,7 @@ GitHub Actions runs:
 
 | Workflow | Description |
 |----------|-------------|
-| Tests | PHPUnit unit suite across the supported PHP and Symfony matrix |
+| Tests | `composer audit` and the unit suite on PHP 8.2 to 8.6 against Symfony 6.x and 7.x (8.x on PHP 8.5 and 8.6); the integration suite against the Docker stack (`scenarios`, PHP 8.4); coverage with Xdebug (PHP 8.4) |
 | CGL | Code style, PHPStan, Rector, composer normalize/unused, editorconfig |
-| Docs | Builds and deploys this documentation to GitHub Pages |
+| Documentation | `check-docs` and markdownlint over every Markdown file |
+| Docs | Builds the VitePress site and deploys it to GitHub Pages when `docs/` changes on `main` |

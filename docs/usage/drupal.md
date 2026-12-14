@@ -1,22 +1,23 @@
+[Docs](../README.md) › [Usage](../usage.md) › Drupal
+
 # Drupal
 
-php-sync-tool can automatically detect database credentials from
-[Drupal](https://www.drupal.org/) applications (>= v8.0).
+php-sync-tool can automatically detect database credentials from [Drupal](https://www.drupal.org/) applications (>= v8.0).
 
 ## How It Works
 
-The tool reads the active database connection from the Drupal installation via
-[`drush`](https://www.drush.org/latest/commands/core_status/). Point `path` at
-the Drupal `settings.php` (or its installation directory).
+Point `path` at the Drupal `settings.php`. The tool reads the `$databases['default']['default']` entry from the file directly. If the file is read but returns no content, it falls back to [`drush core-status`](https://www.drush.org/latest/commands/core_status/).
 
 ## Prerequisites
+
+For the Drush fallback only:
 
 - `drush` installed and accessible on the system where the Drupal site lives
 - PHP CLI available
 
 ## Command Line
 
-Example for [receiver mode](/reference/sync-modes#receiver):
+Example for [receiver mode](../reference/sync-modes.md#receiver):
 
 ```bash
 bin/sync-tool \
@@ -46,7 +47,7 @@ target:
 type: Drupal
 origin:
   name: Production
-  host: 192.87.33.123
+  host: 192.0.2.10
   user: ssh_deploy_user
   path: /var/www/html/drupal/sites/default/settings.php
 target:
@@ -57,8 +58,3 @@ ignore_table:
   - watchdog
   - flood
 ```
-
-## Next Steps
-
-- [Configuration Reference](/configuration/reference) — all configuration options
-- [Sync Modes](/reference/sync-modes) — different synchronization modes
