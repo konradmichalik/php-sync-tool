@@ -129,7 +129,7 @@ ssh_strict_host_key_checking: false
 ```
 
 ::: warning
-`false` skips the unknown-host check and never writes to `known_hosts`, but a host already recorded there whose key has since changed is still rejected; that check always runs, regardless of this setting. Only use `false` in trusted, controlled environments; never against production hosts on untrusted networks. `accept-new` is almost always the better choice for unattended environments, since it still catches a changed host key.
+In the built-in SSH client, `false` skips the unknown-host check and never writes to `known_hosts`, but a host already recorded there whose key has since changed is still rejected. `rsync` and jump-host commands run through the system `ssh` instead, which receives `StrictHostKeyChecking=no`: OpenSSH adds unknown keys to `known_hosts` and can let a changed key through in that mode. Only use `false` in trusted, controlled environments; never against production hosts on untrusted networks. `accept-new` is almost always the better choice for unattended environments, since it still catches a changed host key.
 :::
 
 ::: tip

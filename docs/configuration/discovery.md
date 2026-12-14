@@ -50,6 +50,8 @@ Where a `.sync-tool` directory is missing, the db-sync-tool name `.db-sync-tool`
 
 ## Resolution Order
 
+This order applies to `sync`. `pull` and `push` accept `-f` and `-o` but ignore them: they resolve the named environment directly, as described below.
+
 1. **Explicit file**: `-f config.yaml` is loaded directly.
 1. **Extra hosts**: `-o hosts.yaml` merges additional host definitions into the global set.
 1. **Project config by name**: `bin/sync-tool prod` loads `.sync-tool/prod.yaml`.
@@ -57,3 +59,5 @@ Where a `.sync-tool` directory is missing, the db-sync-tool name `.db-sync-tool`
 1. Otherwise an error is raised (no config found).
 
 Global and project `defaults.yaml` are merged in before your named config, so shared settings can be defined once.
+
+For `pull` and `push`, a named project config such as `prod.yaml` contributes only its `origin` block. Other settings in it, for example `target.anonymize` or `backup_before_import`, are not applied. Put them in `defaults.yaml`.

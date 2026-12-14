@@ -173,12 +173,12 @@ Generated dumps are named `sync-tool_<database>_<YYYY-MM-DD_HH-MM-SS>_<random>.s
 A failed masking step (`anonymize`) or a failed `after_dump` import is the exception when `anonymize` rules are set: the main import is done and the dump holds unmasked data, so it is removed anyway, unless an endpoint sets `keep_dumps`. Three things follow from the name and the lifetime:
 
 - **`keep_dumps` only ever deletes dumps the tool wrote itself.** Retention globs on the `sync-tool_` prefix, so other `.sql` and `.gz` files in `dump_dir` are left alone. That matters because the default `dump_dir` is `/tmp/`, which is rarely yours exclusively.
-- **A dump written with `--dump-name` is yours, not ours.** It carries no prefix and is therefore never pruned automatically.
+- **A dump written with `--dump-name` is yours, not ours.** It carries no prefix and is therefore never pruned automatically, unless you choose a name that itself starts with `sync-tool_`: retention matches that prefix, whoever created the file. Keep dumps you need outside the retention directory.
 - **Retention goes by modification time**, not by the name, so a restored or re-transferred dump counts as recent.
 
 The timestamp and the random part keep repeated runs from overwriting each other, and keep the name unguessable in a shared directory.
 
-A log file that `log_file` points at is created with owner-only permissions (`0600`), because it records the hosts, users, databases and commands of the run. An existing file keeps whatever permissions it has.
+A log file that `log_file` points at is set to owner-only permissions (`0600`) right after the tool creates it, because it records the hosts, users, databases and commands of the run. Until then the file carries the permissions your umask gives it, so use a restrictive umask on shared machines. An existing file keeps whatever permissions it has.
 
 ## Common Configurations
 

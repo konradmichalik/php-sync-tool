@@ -8,8 +8,8 @@ Every option of the syncing commands `sync`, `pull` and `push`. The commands the
 
 | Option | Short | Description |
 |--------|-------|-------------|
-| `--config-file` | `-f` | Path to a configuration file |
-| `--host-file` | `-o` | Additional hosts file to merge |
+| `--config-file` | `-f` | Path to a configuration file. Ignored by `pull` and `push` |
+| `--host-file` | `-o` | Additional hosts file to merge. Ignored by `pull` and `push` |
 | `--type` | `-t` | Framework: `TYPO3`, `Symfony`, `Drupal`, `WordPress`, `Laravel` |
 
 ## Output & Logging Options
