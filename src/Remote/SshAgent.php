@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\SyncTool\Remote;
 
 use KonradMichalik\SyncTool\Exception\InterruptedException;
-use phpseclib3\System\SSH\Agent;
+use phpseclib4\System\SSH\Agent;
 use Throwable;
 
 /**
