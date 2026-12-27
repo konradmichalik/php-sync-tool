@@ -52,9 +52,7 @@ final class Application extends BaseApplication
      */
     public function run(?InputInterface $input = null, ?OutputInterface $output = null): int
     {
-        if (null === $input) {
-            $input = new ArgvInput(LegacyShortOptions::rewrite($_SERVER['argv'] ?? []));
-        }
+        $input ??= new ArgvInput(LegacyShortOptions::rewrite($_SERVER['argv'] ?? []));
 
         return parent::run($input, $output);
     }

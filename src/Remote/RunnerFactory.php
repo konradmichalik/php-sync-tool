@@ -99,7 +99,7 @@ class RunnerFactory
             (string) $client->port,
             $client->user,
             $client->sshKey ?? '',
-            null !== $client->jumpHost ? $client->jumpHost->sshSpec() : '',
+            $client->jumpHost?->sshSpec() ?? '',
             $useSshAgent ? '1' : '0',
             $forcePassword ? '1' : '0',
             $hostKeyChecking->value,

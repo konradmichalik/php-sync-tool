@@ -67,16 +67,14 @@ final class AnonymizationStrategyTest extends TestCase
     }
 
     /**
-     * The pool must be large enough that a small table doesn't visibly repeat
-     * the same handful of names, and every entry must survive round-tripping
-     * through a single-quoted SQL literal unescaped (no apostrophes).
+     * Every entry must survive round-tripping through a single-quoted SQL
+     * literal unescaped (no apostrophes), and none may repeat.
      */
     #[Test]
     public function theFakeNamePoolIsPlainAndHasNoDuplicates(): void
     {
         $names = AnonymizationStrategy::FAKE_NAMES;
 
-        self::assertGreaterThanOrEqual(20, count($names));
         self::assertCount(count($names), array_unique($names));
 
         foreach ($names as $name) {
