@@ -16,7 +16,8 @@ namespace KonradMichalik\SyncTool\Tests\Unit\Remote;
 use KonradMichalik\SyncTool\Config\ClientConfig;
 use KonradMichalik\SyncTool\Exception\SyncException;
 use KonradMichalik\SyncTool\Remote\{LocalCommandRunner, RunnerFactory, SshCommandRunner};
-use phpseclib3\Net\SSH2;
+use phpseclib4\Exception\{SSHChannelExitSignalException, UnexpectedValueException};
+use phpseclib4\Net\SSH2;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -39,14 +40,16 @@ final class SshCommandRunnerTest extends TestCase
     }
 
     #[Test]
-    public function falseOutputThrowsUnlessAllowed(): void
+    public function aFailedExecThrowsUnlessAllowed(): void
     {
         $ssh = $this->createStub(SSH2::class);
-        $ssh->method('exec')->willReturn(false);
+        $ssh->method('exec')->willThrowException(new UnexpectedValueException('Unable to execute command'));
 
         self::assertSame('', (new SshCommandRunner($ssh))->run('boom', true));
 
         $this->expectException(SyncException::class);
+        $this->expectExceptionMessage('Remote command failed');
+
         (new SshCommandRunner($ssh))->run('boom');
     }
 
@@ -87,7 +90,7 @@ final class SshCommandRunnerTest extends TestCase
         $ssh = $this->createStub(SSH2::class);
         $ssh->method('exec')->willReturn('partial output');
         $ssh->method('isTimeout')->willReturn(true);
-        $ssh->method('getExitStatus')->willReturn(false);
+        $ssh->method('getExitStatus')->willReturn(null);
 
         $this->expectException(SyncException::class);
         $this->expectExceptionMessage('Remote command timed out');
@@ -100,7 +103,26 @@ final class SshCommandRunnerTest extends TestCase
     {
         $ssh = $this->createStub(SSH2::class);
         $ssh->method('exec')->willReturn('partial output');
-        $ssh->method('getExitStatus')->willReturn(false);
+        $ssh->method('getExitStatus')->willReturn(null);
+
+        $runner = new SshCommandRunner($ssh);
+
+        self::assertSame('partial output', $runner->run('kill -9 $$', true));
+
+        $this->expectException(SyncException::class);
+        $this->expectExceptionMessage('ended without an exit status');
+
+        $runner->run('kill -9 $$');
+    }
+
+    #[Test]
+    public function aSignalKilledCommandThrowsUnlessAllowed(): void
+    {
+        $exception = new SSHChannelExitSignalException('KILL', false, '');
+        $exception->partialOutput = "partial output\n";
+
+        $ssh = $this->createStub(SSH2::class);
+        $ssh->method('exec')->willThrowException($exception);
 
         $runner = new SshCommandRunner($ssh);
 

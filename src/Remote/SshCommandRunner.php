@@ -16,9 +16,11 @@ namespace KonradMichalik\SyncTool\Remote;
 use Closure;
 use KonradMichalik\SyncTool\Exception\SyncException;
 use KonradMichalik\SyncTool\Security\LogSanitizer;
-use phpseclib3\Net\SSH2;
+use phpseclib4\Exception\{BaseException, SSHChannelExitSignalException};
+use phpseclib4\Net\SSH2;
 
 use function is_int;
+use function rtrim;
 use function sprintf;
 
 /**
@@ -42,7 +44,22 @@ final readonly class SshCommandRunner implements CommandRunner
      */
     public function run(string $command, bool $allowFail = false, ?Closure $onOutput = null): string
     {
-        $output = $this->ssh->exec($command);
+        try {
+            $output = $this->ssh->exec($command);
+        } catch (SSHChannelExitSignalException $exception) {
+            // A signal-killed remote shell sends exit-signal instead of exit-status.
+            if ($allowFail) {
+                return rtrim($exception->partialOutput, "\n");
+            }
+
+            throw $this->failure('Remote command ended without an exit status', $command);
+        } catch (BaseException) {
+            if ($allowFail) {
+                return '';
+            }
+
+            throw $this->failure('Remote command failed', $command);
+        }
 
         // phpseclib catches its own timeout and returns the partial output with no
         // exit status, which would otherwise pass as a finished command.
@@ -54,17 +71,8 @@ final readonly class SshCommandRunner implements CommandRunner
             throw $this->failure('Remote command timed out', $command);
         }
 
-        if (false === $output) {
-            if ($allowFail) {
-                return '';
-            }
-
-            throw $this->failure('Remote command failed', $command);
-        }
-
         $exitStatus = $this->ssh->getExitStatus();
-        // A signal-killed remote shell sends exit-signal instead of exit-status,
-        // which phpseclib reports as false, as it does for a server sending none.
+        // A server that sends no exit status leaves it null.
         if (!$allowFail && !is_int($exitStatus)) {
             throw $this->failure('Remote command ended without an exit status', $command);
         }

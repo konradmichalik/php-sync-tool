@@ -13,11 +13,13 @@ declare(strict_types=1);
 
 namespace KonradMichalik\SyncTool\Remote\Transfer;
 
+use Closure;
 use FilesystemIterator;
 use KonradMichalik\SyncTool\Config\{ClientConfig, SyncConfig};
 use KonradMichalik\SyncTool\Exception\SyncException;
 use KonradMichalik\SyncTool\Remote\SshClientFactory;
-use phpseclib3\Net\SFTP;
+use phpseclib4\Exception\BaseException;
+use phpseclib4\Net\SFTP;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
@@ -78,9 +80,10 @@ final readonly class SftpTransferStrategy implements TransferStrategy
             return;
         }
 
-        if (false === $sftp->get($payload->originPath, $payload->targetPath)) {
-            throw new SyncException(sprintf('SFTP download failed: %s', $payload->originPath));
-        }
+        $this->attempt(
+            static fn () => $sftp->get($payload->originPath, $payload->targetPath),
+            sprintf('SFTP download failed: %s', $payload->originPath),
+        );
     }
 
     private function upload(SyncConfig $config, TransferPayload $payload): void
@@ -93,9 +96,10 @@ final readonly class SftpTransferStrategy implements TransferStrategy
             return;
         }
 
-        if (false === $sftp->put($payload->targetPath, $payload->originPath, SFTP::SOURCE_LOCAL_FILE)) {
-            throw new SyncException(sprintf('SFTP upload failed: %s', $payload->targetPath));
-        }
+        $this->attempt(
+            static fn () => $sftp->put($payload->targetPath, $payload->originPath, SFTP::SOURCE_LOCAL_FILE),
+            sprintf('SFTP upload failed: %s', $payload->targetPath),
+        );
     }
 
     /**
@@ -103,9 +107,10 @@ final readonly class SftpTransferStrategy implements TransferStrategy
      */
     private function downloadDirectory(SFTP $sftp, string $originDir, string $targetDir, array $excludePatterns): void
     {
-        $entries = $sftp->nlist($originDir, true);
-        if (false === $entries) {
-            throw new SyncException(sprintf('SFTP directory listing failed: %s', $originDir));
+        try {
+            $entries = $sftp->nlist($originDir, true);
+        } catch (BaseException $exception) {
+            throw new SyncException(sprintf('SFTP directory listing failed: %s', $originDir), 0, $exception);
         }
 
         foreach ($entries as $relativePath) {
@@ -129,9 +134,10 @@ final readonly class SftpTransferStrategy implements TransferStrategy
 
             $this->ensureLocalDirectory(dirname($localPath));
 
-            if (false === $sftp->get($remotePath, $localPath)) {
-                throw new SyncException(sprintf('SFTP download failed: %s', $remotePath));
-            }
+            $this->attempt(
+                static fn () => $sftp->get($remotePath, $localPath),
+                sprintf('SFTP download failed: %s', $remotePath),
+            );
         }
     }
 
@@ -157,16 +163,34 @@ final readonly class SftpTransferStrategy implements TransferStrategy
             $remotePath = $targetDir.'/'.$relativePath;
 
             if ($item->isDir()) {
-                if (!$sftp->is_dir($remotePath) && !$sftp->mkdir($remotePath, -1, true)) {
-                    throw new SyncException(sprintf('Could not create remote directory: %s', $remotePath));
+                if (!$sftp->is_dir($remotePath)) {
+                    $this->attempt(
+                        static fn () => $sftp->mkdir($remotePath, -1, true),
+                        sprintf('Could not create remote directory: %s', $remotePath),
+                    );
                 }
 
                 continue;
             }
 
-            if (false === $sftp->put($remotePath, $item->getPathname(), SFTP::SOURCE_LOCAL_FILE)) {
-                throw new SyncException(sprintf('SFTP upload failed: %s', $remotePath));
-            }
+            $this->attempt(
+                static fn () => $sftp->put($remotePath, $item->getPathname(), SFTP::SOURCE_LOCAL_FILE),
+                sprintf('SFTP upload failed: %s', $remotePath),
+            );
+        }
+    }
+
+    /**
+     * phpseclib 4 throws where 3 returned false; callers keep the path-naming message.
+     *
+     * @param Closure(): mixed $operation
+     */
+    private function attempt(Closure $operation, string $failure): void
+    {
+        try {
+            $operation();
+        } catch (BaseException $exception) {
+            throw new SyncException($failure, 0, $exception);
         }
     }
 

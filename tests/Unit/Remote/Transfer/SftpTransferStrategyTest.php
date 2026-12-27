@@ -16,7 +16,7 @@ namespace KonradMichalik\SyncTool\Tests\Unit\Remote\Transfer;
 use KonradMichalik\SyncTool\Config\SyncConfig;
 use KonradMichalik\SyncTool\Exception\SyncException;
 use KonradMichalik\SyncTool\Remote\Transfer\{SftpTransferStrategy, TransferPayload};
-use phpseclib3\Net\SFTP;
+use phpseclib4\Net\SFTP;
 use PHPUnit\Framework\Attributes\{DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -95,7 +95,7 @@ final class SftpTransferStrategyTest extends TestCase
         $sftp = $this->createMock(SFTP::class);
         $sftp->method('nlist')->willReturn(['archive..tar']);
         $sftp->method('is_dir')->willReturn(false);
-        $sftp->expects(self::once())->method('get')->with('/srv/app/archive..tar', $target.'/archive..tar')->willReturn(true);
+        $sftp->expects(self::once())->method('get')->with('/srv/app/archive..tar', $target.'/archive..tar')->willReturn(null);
 
         $this->downloadDirectory($sftp, '/srv/app', $target);
     }

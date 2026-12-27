@@ -16,11 +16,11 @@ namespace KonradMichalik\SyncTool\Remote;
 use KonradMichalik\SyncTool\Config\ClientConfig;
 use KonradMichalik\SyncTool\Enum\HostKeyCheckingMode;
 use KonradMichalik\SyncTool\Exception\SyncException;
-use phpseclib3\Crypt\Common\PrivateKey;
-use phpseclib3\Crypt\PublicKeyLoader;
-use phpseclib3\Exception\NoSupportedAlgorithmsException;
-use phpseclib3\Net\{SFTP, SSH2};
-use phpseclib3\System\SSH\Agent;
+use phpseclib4\Crypt\Common\PrivateKey;
+use phpseclib4\Crypt\PublicKeyLoader;
+use phpseclib4\Exception\NoSupportedAlgorithmsException;
+use phpseclib4\Net\{SFTP, SSH2};
+use phpseclib4\System\SSH\Agent;
 use Throwable;
 
 use function implode;
@@ -76,7 +76,7 @@ final readonly class SshClientFactory
             throw [] === $known ? $exception : new SyncException(sprintf('%s does not offer the host key type stored in known_hosts (%s). If its key changed on purpose, remove the old entry from known_hosts.', $client->host, implode(', ', $known)), 0, $exception);
         }
 
-        if (false === $serverKey) {
+        if (null === $serverKey) {
             throw new SyncException(sprintf('Could not retrieve the host key from %s', $client->host));
         }
         $status = $this->knownHosts->match($client->host, $client->port, $serverKey);
