@@ -5,7 +5,7 @@
 # The PostgreSQL client version matters: pg_dump refuses a server newer than
 # itself, so the postgres services in docker-compose.yml stay on the same major
 # version this image's client ships (17 on the current base image).
-FROM php:8.4-cli
+FROM php:8.6-cli
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
