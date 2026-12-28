@@ -8,6 +8,6 @@ permissions: {}
 
 jobs:
   security:
-    uses: konradmichalik/reusable-github-actions/.github/workflows/security.yml@4fc276155ef99a45885311ff9fb0971cf3ae72ab # 1.1.1
+    uses: konradmichalik/reusable-github-actions/.github/workflows/security.yml@394d63f6cb2a12efb5c52be1b8991164573108f9 # 1.4.0
     permissions:
       contents: read
