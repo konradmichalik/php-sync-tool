@@ -51,7 +51,7 @@ services:
   # PostgreSQL pair for the postgres scenario. Kept on the same major version as
   # the client in the web image (17): pg_dump refuses a server newer than itself.
   pgdb1:
-    image: postgres:17
+    image: postgres:19
     environment:
       POSTGRES_DB: db
       POSTGRES_USER: db
@@ -68,7 +68,7 @@ services:
       retries: 20
 
   pgdb2:
-    image: postgres:17
+    image: postgres:19
     environment:
       POSTGRES_DB: db
       POSTGRES_USER: db
