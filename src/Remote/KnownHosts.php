@@ -37,7 +37,7 @@ final readonly class KnownHosts
      * preference. An RSA host key is signed with the SHA-2 variants nowadays, so the
      * plain name is not enough.
      */
-    private const SIGNATURE_ALGORITHMS = [
+    private const array SIGNATURE_ALGORITHMS = [
         'ssh-ed25519' => ['ssh-ed25519'],
         'ecdsa-sha2-nistp256' => ['ecdsa-sha2-nistp256'],
         'ecdsa-sha2-nistp384' => ['ecdsa-sha2-nistp384'],

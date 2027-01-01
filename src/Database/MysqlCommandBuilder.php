@@ -29,14 +29,14 @@ use function version_compare;
  */
 final class MysqlCommandBuilder
 {
-    private const BASE_DUMP_OPTIONS = '--single-transaction --quick --extended-insert ';
+    private const string BASE_DUMP_OPTIONS = '--single-transaction --quick --extended-insert ';
 
     /**
      * Avoids needing the PROCESS privilege, which MySQL 8 requires for tablespace
      * information. The option itself only arrived in MySQL 5.6, so a server older
      * than that rejects the command it was meant to make work.
      */
-    private const NO_TABLESPACES = '--no-tablespaces ';
+    private const string NO_TABLESPACES = '--no-tablespaces ';
 
     /**
      * mysqldump option string. An optional WHERE clause and additional options

@@ -33,7 +33,7 @@ final class RecordingCommandRunner implements CommandRunner
      * string; without a default here, every unrelated test would silently take
      * the no-rsync path.
      */
-    private const AMBIENT_RESPONSES = ['rsync --version' => 'rsync  version 3.2.7  protocol version 31'];
+    private const array AMBIENT_RESPONSES = ['rsync --version' => 'rsync  version 3.2.7  protocol version 31'];
     /** @var list<string> */
     public array $commands = [];
 

@@ -32,7 +32,7 @@ final class DumpFileNamer
      * shared with other tools (and `/tmp/`, the default, always is) keeps its
      * foreign `.sql` and `.gz` files.
      */
-    public const PREFIX = 'sync-tool_';
+    public const string PREFIX = 'sync-tool_';
 
     /**
      * Seconds are part of the stamp because two runs within the same minute

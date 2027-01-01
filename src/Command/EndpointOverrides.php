@@ -26,7 +26,7 @@ final class EndpointOverrides
      *
      * @var array<string, string>
      */
-    public const SUFFIX_MAP = [
+    public const array SUFFIX_MAP = [
         'path' => 'path',
         'name' => 'name',
         'host' => 'host',
@@ -43,7 +43,7 @@ final class EndpointOverrides
      *
      * @var array<string, string>
      */
-    public const DB_SUFFIX_MAP = [
+    public const array DB_SUFFIX_MAP = [
         'db-name' => 'name',
         'db-host' => 'host',
         'db-user' => 'user',

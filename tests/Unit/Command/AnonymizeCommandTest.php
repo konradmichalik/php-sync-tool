@@ -27,7 +27,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  */
 final class AnonymizeCommandTest extends TestCase
 {
-    private const RULES = "  anonymize:\n    account:\n      email: email\n";
+    private const string RULES = "  anonymize:\n    account:\n      email: email\n";
 
     private string $dir;
 

@@ -56,8 +56,8 @@ use function sprintf;
 class SyncCommand extends Command implements SignalableCommandInterface
 {
     // The POSIX numbers, so the optional pcntl extension is not a hard requirement of the package.
-    private const SIGINT = 2;
-    private const SIGTERM = 15;
+    private const int SIGINT = 2;
+    private const int SIGTERM = 15;
 
     protected readonly EnvironmentAssembler $environments;
     private bool $interrupted = false;

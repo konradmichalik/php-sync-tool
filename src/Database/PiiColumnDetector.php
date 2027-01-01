@@ -37,19 +37,19 @@ use function substr;
  */
 final class PiiColumnDetector
 {
-    private const MAX_LISTED = 20;
+    private const int MAX_LISTED = 20;
 
-    private const EMAIL = 'email';
-    private const PHONE = 'fake:phone';
-    private const NAME = "{strategy: static, value: 'Redacted'}";
-    private const BLANK = "{strategy: static, value: ''}";
+    private const string EMAIL = 'email';
+    private const string PHONE = 'fake:phone';
+    private const string NAME = "{strategy: static, value: 'Redacted'}";
+    private const string BLANK = "{strategy: static, value: ''}";
 
     /**
      * Whole name parts, so `mail` matches `sender_mail` and not `mailer_id`. The
      * login columns `username` and `password` are left out on purpose: the `typo3`
      * preset keeps them so a synced copy stays usable.
      */
-    private const TOKENS = [
+    private const array TOKENS = [
         'email' => self::EMAIL,
         'emailaddress' => self::EMAIL,
         'mail' => self::EMAIL,
@@ -85,7 +85,7 @@ final class PiiColumnDetector
     ];
 
     /** A bare `name` is a product or a page, so it only counts after one of these. */
-    private const NAME_PREFIXES = ['first', 'last', 'full', 'family', 'given', 'sender', 'customer', 'contact', 'recipient', 'author', 'real'];
+    private const array NAME_PREFIXES = ['first', 'last', 'full', 'family', 'given', 'sender', 'customer', 'contact', 'recipient', 'author', 'real'];
 
     /**
      * @param list<array{string, string}> $columns    table and column of every text column

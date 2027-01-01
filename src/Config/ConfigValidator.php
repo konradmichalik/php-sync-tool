@@ -30,13 +30,13 @@ use function sprintf;
  */
 final class ConfigValidator
 {
-    private const TARGET_ONLY_KEYS = ['anonymize', 'anonymize_salt', 'pii_check', 'pii_ignore'];
+    private const array TARGET_ONLY_KEYS = ['anonymize', 'anonymize_salt', 'pii_check', 'pii_ignore'];
 
     /**
      * Lifecycle commands. `script` is the documented spelling, `scripts` the one
      * the code has always read, so both are accepted.
      */
-    private const SCRIPT_SCHEMA = '{
+    private const string SCRIPT_SCHEMA = '{
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -53,7 +53,7 @@ final class ConfigValidator
      * with `x` or `.` are left to the author, which keeps YAML anchor blocks
      * (`.defaults: &defaults`) usable.
      */
-    private const CLIENT_SCHEMA = '{
+    private const string CLIENT_SCHEMA = '{
         "type": "object",
         "additionalProperties": false,
         "patternProperties": {"^[x.]": {}},
@@ -139,7 +139,7 @@ final class ConfigValidator
      * including the legacy singular spellings, so that `additionalProperties`
      * being false rejects typos rather than supported configuration.
      */
-    private const ROOT_SCHEMA = '{
+    private const string ROOT_SCHEMA = '{
         "type": "object",
         "additionalProperties": false,
         "patternProperties": {"^[x.]": {}},

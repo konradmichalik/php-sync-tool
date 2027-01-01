@@ -39,7 +39,7 @@ use function sprintf;
  */
 final class SyncTest extends TestCase
 {
-    private const DEFAULT_RESPONSES = [
+    private const array DEFAULT_RESPONSES = [
         'LIKE' => "col\ncache_pages\ncache_hash",
         'SHOW TABLES;' => "Tables_in_app\nusers\nposts",
         // Answers both dump-check probes: the file is there, and the archive is
@@ -54,9 +54,9 @@ final class SyncTest extends TestCase
      * into. A test whose target is Postgres has to say so, otherwise it asserts
      * against a dump mysqldump would have written.
      */
-    private const POSTGRES_TRAILER = ['tail -n 5' => "--\n-- PostgreSQL database dump complete\n--"];
+    private const array POSTGRES_TRAILER = ['tail -n 5' => "--\n-- PostgreSQL database dump complete\n--"];
     /** What the origin returns for the text-column listing: one personal-looking column. */
-    private const PII_COLUMNS = ['information_schema.COLUMNS' => "TABLE_NAME\tCOLUMN_NAME\ntt_address\temail\n"];
+    private const array PII_COLUMNS = ['information_schema.COLUMNS' => "TABLE_NAME\tCOLUMN_NAME\ntt_address\temail\n"];
     /** @var list<string> */
     private array $logs = [];
     /** @var list<string> */

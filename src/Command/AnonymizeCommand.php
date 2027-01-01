@@ -46,7 +46,7 @@ final class AnonymizeCommand extends SyncCommand
      * Inherited from `sync` but meaningless here. Accepting them silently would
      * suggest a narrower masking than the one that runs, e.g. `--tables`.
      */
-    private const SYNC_ONLY_OPTIONS = [
+    private const array SYNC_ONLY_OPTIONS = [
         'reverse', 'import-file', 'dump-name', 'keep-dump', 'clear-database', 'tables', 'where',
         'additional-dump-options', 'no-rsync', 'use-rsync', 'no-check-dump', 'no-anonymize', 'with-files', 'files-only',
         'files-target', 'check-for-updates', 'use-rsync-options', 'target-after-dump',

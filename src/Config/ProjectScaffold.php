@@ -27,7 +27,7 @@ use function sprintf;
  */
 final readonly class ProjectScaffold
 {
-    public const DIRECTORY = '.sync-tool';
+    public const string DIRECTORY = '.sync-tool';
 
     /**
      * Where each framework keeps the file that carries database credentials,
@@ -35,7 +35,7 @@ final readonly class ProjectScaffold
      *
      * @var array<string, list<string>>
      */
-    private const CANDIDATES = [
+    private const array CANDIDATES = [
         Framework::Typo3->value => [
             'config/system/settings.php',
             'public/typo3conf/LocalConfiguration.php',
