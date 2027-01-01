@@ -26,7 +26,7 @@ Synchronize databases (and optionally files) between local and remote systems ov
 
 ### Requirements
 
-- PHP 8.2 or higher
+- PHP 8.3 or higher
 - `mysql` and `mysqldump` (or `psql` and `pg_dump` for [PostgreSQL](https://konradmichalik.github.io/php-sync-tool/configuration/postgresql)), plus `gzip` and `gunzip`, on the executing hosts
 - `rsync` for fast transfers (optional, SFTP is used automatically if rsync is missing; required for file sync between two local paths)
 - `sshpass` only for password-based rsync
