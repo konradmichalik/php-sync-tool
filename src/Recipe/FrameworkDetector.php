@@ -29,7 +29,7 @@ final class FrameworkDetector
     /**
      * @var array<string, list<string>>
      */
-    private const MAPPING = [
+    private const array MAPPING = [
         Framework::Typo3->value => ['LocalConfiguration.php', 'AdditionalConfiguration.php', 'additional.php'],
         Framework::Symfony->value => ['.env', 'parameters.yml'],
         Framework::Drupal->value => ['settings.php'],

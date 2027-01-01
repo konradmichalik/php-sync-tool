@@ -17,9 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - php: '8.2'
+          - php: '8.3'
             symfony_constraint: '^6.4'
-            name_suffix: ' (PHP 8.2, Symfony 6.x)'
+            name_suffix: ' (PHP 8.3, Symfony 6.x)'
           - php: '8.3'
             symfony_constraint: '^7.0'
             name_suffix: ' (PHP 8.3, Symfony 7.x)'

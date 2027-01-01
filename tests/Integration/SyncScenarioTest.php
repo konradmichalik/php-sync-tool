@@ -28,7 +28,7 @@ use function trim;
  */
 final class SyncScenarioTest extends TestCase
 {
-    private const COMPOSE_DIR = __DIR__.'/../../docker';
+    private const string COMPOSE_DIR = __DIR__.'/../../docker';
 
     protected function setUp(): void
     {

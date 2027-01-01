@@ -39,12 +39,12 @@ final class RsyncCommandBuilder
      * `Dg=rwxs` carries the setgid bit the octal `2` stood for, so a synced tree
      * keeps inheriting its group.
      */
-    private const DIRECTORY_MODES = '--chmod=Du=rwx,Dg=rwxs,Do=,Fu=rw,Fg=rw,Fo=';
-    private const FILE_MODES = '--chmod=Fu=rw,Fg=rw,Fo=';
+    private const string DIRECTORY_MODES = '--chmod=Du=rwx,Dg=rwxs,Do=,Fu=rw,Fg=rw,Fo=';
+    private const string FILE_MODES = '--chmod=Fu=rw,Fg=rw,Fo=';
 
     // The local process has no wall-clock limit, so a transfer that moves no
     // data for this long is what ends a stalled run.
-    private const IO_TIMEOUT = '--timeout=600';
+    private const string IO_TIMEOUT = '--timeout=600';
 
     /**
      * Directory trees: mirror the source, compress on the wire, normalise
@@ -52,7 +52,7 @@ final class RsyncCommandBuilder
      *
      * @var list<string>
      */
-    private const DIRECTORY_OPTIONS = [
+    private const array DIRECTORY_OPTIONS = [
         '--delete',
         '-a',
         '-z',
@@ -70,7 +70,7 @@ final class RsyncCommandBuilder
      *
      * @var list<string>
      */
-    private const SINGLE_FILE_OPTIONS = [
+    private const array SINGLE_FILE_OPTIONS = [
         '-a',
         '--stats',
         '--human-readable',

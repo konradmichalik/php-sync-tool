@@ -37,7 +37,7 @@ final class PackagistVersionSource implements PackageVersionSource
      * Long enough for a healthy connection, short enough that an offline or
      * CI environment never notices this ran at all.
      */
-    private const TIMEOUT_SECONDS = 2;
+    private const int TIMEOUT_SECONDS = 2;
 
     public function versions(string $package): array
     {

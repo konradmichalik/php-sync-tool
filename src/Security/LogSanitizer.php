@@ -30,7 +30,7 @@ final class LogSanitizer
      *
      * @var list<array{0: string, 1: string}>
      */
-    private const PATTERNS = [
+    private const array PATTERNS = [
         ["~(?<![\\w-])-p'[^']*'~", "-p'***'"],
         ['~(?<![\\w-])-p"[^"]*"~', '-p"***"'],
         ['~(?<![\\w-])-p[^\s\'"]+~', '-p***'],

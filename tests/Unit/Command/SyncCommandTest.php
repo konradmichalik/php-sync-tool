@@ -34,7 +34,7 @@ use function dirname;
  */
 final class SyncCommandTest extends TestCase
 {
-    private const LEGACY_STAGING = "origin:\n  host: o.example.com\n  user: deploy\n  db: {name: a, user: r, password: r}\ntarget:\n  db: {name: b, user: r, password: r}\n  anonymize: {account: {email: email}}\n";
+    private const string LEGACY_STAGING = "origin:\n  host: o.example.com\n  user: deploy\n  db: {name: a, user: r, password: r}\ntarget:\n  db: {name: b, user: r, password: r}\n  anonymize: {account: {email: email}}\n";
     private string $dir;
 
     protected function setUp(): void

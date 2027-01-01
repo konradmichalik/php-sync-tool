@@ -33,8 +33,8 @@ final readonly class PgpassFile
      * PostgreSQL's own defaults, shared with PostgresDriver so that the `.pgpass`
      * line and the connection arguments can never disagree.
      */
-    public const DEFAULT_HOST = 'localhost';
-    public const DEFAULT_PORT = 5432;
+    public const string DEFAULT_HOST = 'localhost';
+    public const int DEFAULT_PORT = 5432;
 
     /**
      * A `.pgpass` line is `host:port:database:user:password`; literal colons and

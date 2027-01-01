@@ -30,7 +30,7 @@ Everything outside that list is free to differ, and does.
 
 | Topic | db-sync-tool (Python) | php-sync-tool (PHP) |
 |-------|-----------------------|---------------------|
-| Runtime | Python 3.10+ | PHP 8.2+ |
+| Runtime | Python 3.10+ | PHP 8.3+ |
 | Install | `pip install db-sync-tool-kmi` | `composer require konradmichalik/php-sync-tool` or PHAR |
 | Command | `db_sync_tool` | `sync-tool` (`vendor/bin/sync-tool`, `sync-tool.phar`) |
 | Config directory | `~/.db-sync-tool/` | `~/.sync-tool/` (old name read as fallback) |

@@ -83,7 +83,7 @@ GitHub Actions runs:
 
 | Workflow | Description |
 |----------|-------------|
-| Tests | `composer audit` and the unit suite on PHP 8.2 to 8.6 against Symfony 6.x and 7.x (8.x on PHP 8.5 and 8.6); the integration suite against the Docker stack (`scenarios`, PHP 8.4); coverage with Xdebug (PHP 8.4) |
+| Tests | `composer audit` and the unit suite on PHP 8.3 to 8.6 against Symfony 6.x and 7.x (8.x on PHP 8.5 and 8.6); the integration suite against the Docker stack (`scenarios`, PHP 8.4); coverage with Xdebug (PHP 8.4) |
 | CGL | Code style, PHPStan, Rector, composer normalize/unused, editorconfig |
 | Documentation | `check-docs` and markdownlint over every Markdown file |
 | Docs | Builds the VitePress site and deploys it to GitHub Pages when `docs/` changes on `main` |

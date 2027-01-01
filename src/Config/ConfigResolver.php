@@ -29,15 +29,15 @@ use function sprintf;
  */
 final class ConfigResolver
 {
-    private const PROJECT_CONFIG_DIR = '.sync-tool';
+    private const string PROJECT_CONFIG_DIR = '.sync-tool';
 
     /**
      * The directory name the Python db-sync-tool used. Read as a fallback so
      * existing setups keep working in place; never merged with the current one.
      */
-    private const LEGACY_CONFIG_DIR = '.db-sync-tool';
-    private const HOSTS_FILE = 'hosts.yaml';
-    private const DEFAULTS_FILE = 'defaults.yaml';
+    private const string LEGACY_CONFIG_DIR = '.db-sync-tool';
+    private const string HOSTS_FILE = 'hosts.yaml';
+    private const string DEFAULTS_FILE = 'defaults.yaml';
 
     /** @var array<string, HostDefinition> */
     private array $globalHosts = [];

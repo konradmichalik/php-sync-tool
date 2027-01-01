@@ -25,7 +25,7 @@ use function sprintf;
  */
 final class CredentialValidator
 {
-    private const REQUIRED = ['name', 'host', 'password', 'user'];
+    private const array REQUIRED = ['name', 'host', 'password', 'user'];
 
     /**
      * @param array<string, mixed> $db
